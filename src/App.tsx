@@ -124,7 +124,7 @@ export default function App() {
                   </Layout>
                 }
               />
-              <Route path="/admin" element={<AdminPage />} />
+              <Route path="/nx-vault-74k" element={<AdminPage />} />
               <Route
                 path="*"
                 element={
