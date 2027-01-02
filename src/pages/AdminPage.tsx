@@ -373,7 +373,7 @@ export const AdminPage: React.FC = () => {
           shortDescription: tDesc.trim(),
           previewImageUrl: tImage.trim(),
           previewUrl: tPreviewUrl.trim() || `/templates/${slug}/preview`,
-          themePalette: { bg: '#111114', surface: '#1A1A1E', accent: '#C8A97E', ink: '#F5F0E8' },
+          themePalette: { bg: '#0C1220', surface: '#1A1A1E', accent: '#E2B96F', ink: '#F3F6FB' },
           isActive: tActive,
           features: ['Responsive layout', 'Tailored visual system', 'Enquiry integration'],
           layoutStyle: 'corporate',
@@ -448,7 +448,7 @@ export const AdminPage: React.FC = () => {
 
   if (authLoading) {
     return (
-      <section className="min-h-screen flex items-center justify-center bg-[#0B0B0D] px-5 text-sm text-[#B8B1A6]">
+      <section className="min-h-screen flex items-center justify-center bg-[#070B14] px-5 text-sm text-[#A9B7CF]">
         Verifying Firebase session...
       </section>
     );
@@ -464,21 +464,21 @@ export const AdminPage: React.FC = () => {
           title="Studio Admin — Sign In"
           description="Private NEXORA administration portal protected by Firebase Authentication."
         />
-        <section className="min-h-screen flex items-center justify-center bg-[#0B0B0D] px-5 py-16">
+        <section className="min-h-screen flex items-center justify-center bg-[#070B14] px-5 py-16">
           <div className="w-full max-w-[500px]">
-            <div className="rounded-xl border border-[#26262B] bg-[#111114] p-7 sm:p-10 space-y-6">
+            <div className="rounded-xl border border-[#1F2D4A] bg-[#0C1220] p-7 sm:p-10 space-y-6">
               <div className="space-y-2">
-                <p className="text-xs font-medium tracking-[0.2em] uppercase text-[#C8A97E]">
+                <p className="text-xs font-medium tracking-[0.2em] uppercase text-[#E2B96F]">
                   Private Workspace
                 </p>
-                <h1 className="font-editorial text-4xl font-medium text-[#F5F0E8]">
+                <h1 className="font-editorial text-4xl font-medium text-[#F3F6FB]">
                   NEXORA Admin
                 </h1>
               </div>
 
-              <p className="text-sm leading-relaxed text-[#B8B1A6]">
+              <p className="text-sm leading-relaxed text-[#A9B7CF]">
                 Sign in with an authorized Google account verified in{' '}
-                <code className="font-mono text-xs text-[#C8A97E]">adminUsers</code> to manage
+                <code className="font-mono text-xs text-[#E2B96F]">adminUsers</code> to manage
                 projects, templates, studio settings, and private client enquiries.
               </p>
 
@@ -496,14 +496,14 @@ export const AdminPage: React.FC = () => {
                 type="button"
                 onClick={handleGoogleSignIn}
                 disabled={authBusy}
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-3 rounded-md bg-[#C8A97E] px-6 text-sm font-medium text-[#0B0B0D] hover:bg-[#D9BE97] disabled:opacity-60 transition-colors cursor-pointer"
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-3 rounded-md bg-[#E2B96F] px-6 text-sm font-medium text-[#070B14] hover:bg-[#F0D194] disabled:opacity-60 transition-colors cursor-pointer"
               >
                 <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                 <span>{authBusy ? 'Signing In...' : 'Continue with Google'}</span>
               </button>
 
-              <div className="border-t border-[#26262B] pt-4 text-center">
-                <Link to="/" className="text-xs text-[#8A8378] hover:text-[#F5F0E8] transition-colors">
+              <div className="border-t border-[#1F2D4A] pt-4 text-center">
+                <Link to="/" className="text-xs text-[#7687A6] hover:text-[#F3F6FB] transition-colors">
                   ← Return to public site
                 </Link>
               </div>
@@ -532,7 +532,7 @@ export const AdminPage: React.FC = () => {
   ];
 
   const inputClass =
-    'min-h-[42px] w-full rounded-md border border-[#26262B] bg-[#0B0B0D] px-3.5 text-sm text-[#F5F0E8] placeholder:text-[#6E685F] focus:border-[#C8A97E] focus:outline-none';
+    'min-h-[42px] w-full rounded-md border border-[#1F2D4A] bg-[#070B14] px-3.5 text-sm text-[#F3F6FB] placeholder:text-[#6E685F] focus:border-[#E2B96F] focus:outline-none';
 
   const needsSeed = !hasFirestoreProjects || !hasFirestoreTemplates;
 
@@ -543,21 +543,21 @@ export const AdminPage: React.FC = () => {
         description="Manage NEXORA portfolio projects, website templates, studio settings, and incoming client enquiries."
       />
 
-      <div className="min-h-screen bg-[#0B0B0D]">
+      <div className="min-h-screen bg-[#070B14]">
         {/* Standalone Portal Top Bar */}
-        <header className="border-b border-[#26262B] bg-[#111114]">
+        <header className="border-b border-[#1F2D4A] bg-[#0C1220]">
           <div className="mx-auto flex h-[64px] max-w-[1380px] items-center justify-between gap-4 px-5 sm:px-8">
             <div className="flex items-center gap-3 min-w-0">
-              <span className="font-editorial text-xl font-semibold tracking-[0.2em] text-[#F5F0E8] whitespace-nowrap">
+              <span className="font-editorial text-xl font-semibold tracking-[0.2em] text-[#F3F6FB] whitespace-nowrap">
                 {siteSettings.brandName}
               </span>
-              <span aria-hidden="true" className="text-[#3A3A42]">|</span>
-              <span className="text-xs text-[#C8A97E] truncate">Private Admin</span>
+              <span aria-hidden="true" className="text-[#344A75]">|</span>
+              <span className="text-xs text-[#E2B96F] truncate">Private Admin</span>
             </div>
             <div className="flex items-center gap-3 shrink-0">
               <Link
                 to="/"
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-[#26262B] px-3 text-xs text-[#B8B1A6] hover:text-[#F5F0E8] hover:border-[#3A3A42] transition-colors whitespace-nowrap"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-[#1F2D4A] px-3 text-xs text-[#A9B7CF] hover:text-[#F3F6FB] hover:border-[#344A75] transition-colors whitespace-nowrap"
               >
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">View Public Site</span>
@@ -565,7 +565,7 @@ export const AdminPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => signOutAdmin()}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-[#32323A] px-3 text-xs text-[#B8B1A6] hover:text-[#F5F0E8] hover:border-[#C8A97E] transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-[#293A5E] px-3 text-xs text-[#A9B7CF] hover:text-[#F3F6FB] hover:border-[#E2B96F] transition-colors cursor-pointer whitespace-nowrap"
               >
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Sign Out</span>
@@ -576,12 +576,12 @@ export const AdminPage: React.FC = () => {
 
         <div className="mx-auto max-w-[1380px] px-5 sm:px-8 py-8 lg:py-10">
           {/* Header Row */}
-          <div className="border-b border-[#26262B] pb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="border-b border-[#1F2D4A] pb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#C8A97E]">
+              <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#E2B96F]">
                 {user?.email}
               </p>
-              <h1 className="mt-1 font-editorial text-3xl sm:text-4xl font-medium text-[#F5F0E8]">
+              <h1 className="mt-1 font-editorial text-3xl sm:text-4xl font-medium text-[#F3F6FB]">
                 Studio Administration
               </h1>
             </div>
@@ -591,7 +591,7 @@ export const AdminPage: React.FC = () => {
                 type="button"
                 onClick={handleSeed}
                 disabled={seedBusy}
-                className="inline-flex min-h-[40px] items-center gap-2 rounded-md border border-[#C8A97E]/50 bg-[#1A1814] px-4 text-xs font-medium text-[#C8A97E] hover:bg-[#C8A97E] hover:text-[#0B0B0D] disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex min-h-[40px] items-center gap-2 rounded-md border border-[#E2B96F]/50 bg-[#1A1814] px-4 text-xs font-medium text-[#E2B96F] hover:bg-[#E2B96F] hover:text-[#070B14] disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Database className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{seedBusy ? 'Syncing...' : 'Seed Starter Data to Firestore'}</span>
@@ -603,12 +603,12 @@ export const AdminPage: React.FC = () => {
             <div
               className={`mt-5 flex items-center gap-2.5 rounded-lg border px-4 py-3 text-xs ${
                 seedMsg.type === 'ok'
-                  ? 'border-[#C8A97E]/40 bg-[#1A1814] text-[#D9C7AB]'
+                  ? 'border-[#E2B96F]/40 bg-[#1A1814] text-[#D9C7AB]'
                   : 'border-red-500/40 bg-red-950/30 text-red-200'
               }`}
             >
               {seedMsg.type === 'ok' ? (
-                <Check className="h-4 w-4 text-[#C8A97E] shrink-0" />
+                <Check className="h-4 w-4 text-[#E2B96F] shrink-0" />
               ) : (
                 <AlertCircle className="h-4 w-4 text-red-400 shrink-0" />
               )}
@@ -620,7 +620,7 @@ export const AdminPage: React.FC = () => {
           <div
             role="tablist"
             aria-label="Admin sections"
-            className="mt-6 flex flex-wrap items-center gap-2 border-b border-[#26262B] pb-5"
+            className="mt-6 flex flex-wrap items-center gap-2 border-b border-[#1F2D4A] pb-5"
           >
             {navItems.map(({ id, label, icon: Icon }) => {
               const active = activeTab === id;
@@ -633,8 +633,8 @@ export const AdminPage: React.FC = () => {
                   onClick={() => setActiveTab(id)}
                   className={`inline-flex min-h-[40px] items-center gap-2 rounded-md px-4 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                     active
-                      ? 'bg-[#C8A97E] text-[#0B0B0D]'
-                      : 'border border-[#26262B] bg-[#151518] text-[#B8B1A6] hover:text-[#F5F0E8]'
+                      ? 'bg-[#E2B96F] text-[#070B14]'
+                      : 'border border-[#1F2D4A] bg-[#101728] text-[#A9B7CF] hover:text-[#F3F6FB]'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -665,35 +665,35 @@ export const AdminPage: React.FC = () => {
                     sub: `${enquiries.filter((e) => e.status === 'New').length} new`,
                   },
                 ].map((stat) => (
-                  <div key={stat.label} className="rounded-xl border border-[#26262B] bg-[#111114] p-6">
-                    <p className="text-xs uppercase tracking-[0.14em] text-[#8A8378]">{stat.label}</p>
-                    <p className="mt-2 font-mono text-4xl font-medium tabular-nums text-[#F5F0E8]">
+                  <div key={stat.label} className="rounded-xl border border-[#1F2D4A] bg-[#0C1220] p-6">
+                    <p className="text-xs uppercase tracking-[0.14em] text-[#7687A6]">{stat.label}</p>
+                    <p className="mt-2 font-mono text-4xl font-medium tabular-nums text-[#F3F6FB]">
                       {stat.value}
                     </p>
-                    <p className="mt-1 text-xs text-[#C8A97E]">{stat.sub}</p>
+                    <p className="mt-1 text-xs text-[#E2B96F]">{stat.sub}</p>
                   </div>
                 ))}
               </div>
 
-              <div className="rounded-xl border border-[#26262B] bg-[#111114] overflow-hidden">
-                <div className="flex items-center justify-between border-b border-[#26262B] px-6 py-4">
-                  <h2 className="font-editorial text-2xl font-medium text-[#F5F0E8]">
+              <div className="rounded-xl border border-[#1F2D4A] bg-[#0C1220] overflow-hidden">
+                <div className="flex items-center justify-between border-b border-[#1F2D4A] px-6 py-4">
+                  <h2 className="font-editorial text-2xl font-medium text-[#F3F6FB]">
                     Recent Enquiries
                   </h2>
                   <button
                     type="button"
                     onClick={() => setActiveTab('enquiries')}
-                    className="text-xs text-[#C8A97E] hover:text-[#D9BE97] cursor-pointer"
+                    className="text-xs text-[#E2B96F] hover:text-[#F0D194] cursor-pointer"
                   >
                     View All →
                   </button>
                 </div>
                 {enquiries.length === 0 ? (
-                  <p className="p-8 text-sm text-[#8A8378]">No enquiries received yet.</p>
+                  <p className="p-8 text-sm text-[#7687A6]">No enquiries received yet.</p>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-sm">
-                      <thead className="border-b border-[#26262B] text-xs uppercase tracking-[0.12em] text-[#8A8378]">
+                      <thead className="border-b border-[#1F2D4A] text-xs uppercase tracking-[0.12em] text-[#7687A6]">
                         <tr>
                           <th className="px-6 py-3 font-medium">Name</th>
                           <th className="px-6 py-3 font-medium">Service</th>
@@ -702,16 +702,16 @@ export const AdminPage: React.FC = () => {
                           <th className="px-6 py-3 font-medium text-right">Date</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#26262B]">
+                      <tbody className="divide-y divide-[#1F2D4A]">
                         {enquiries.slice(0, 5).map((enq) => (
-                          <tr key={enq.id} className="hover:bg-[#151518]">
-                            <td className="px-6 py-3.5 text-[#F5F0E8]">{enq.fullName}</td>
-                            <td className="px-6 py-3.5 text-[#B8B1A6]">{enq.websiteType}</td>
+                          <tr key={enq.id} className="hover:bg-[#101728]">
+                            <td className="px-6 py-3.5 text-[#F3F6FB]">{enq.fullName}</td>
+                            <td className="px-6 py-3.5 text-[#A9B7CF]">{enq.websiteType}</td>
                             <td className="px-6 py-3.5 font-mono text-xs tabular-nums text-[#D6CFC5]">
                               {enq.budget}
                             </td>
-                            <td className="px-6 py-3.5 text-xs text-[#C8A97E]">{enq.status}</td>
-                            <td className="px-6 py-3.5 text-right font-mono text-xs tabular-nums text-[#8A8378]">
+                            <td className="px-6 py-3.5 text-xs text-[#E2B96F]">{enq.status}</td>
+                            <td className="px-6 py-3.5 text-right font-mono text-xs tabular-nums text-[#7687A6]">
                               {new Date(enq.createdAt).toLocaleDateString()}
                             </td>
                           </tr>
@@ -728,13 +728,13 @@ export const AdminPage: React.FC = () => {
           {activeTab === 'projects' && (
             <div className="mt-8 space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-4">
-                <h2 className="font-editorial text-3xl font-medium text-[#F5F0E8]">
+                <h2 className="font-editorial text-3xl font-medium text-[#F3F6FB]">
                   Portfolio Projects
                 </h2>
                 <button
                   type="button"
                   onClick={openNewProject}
-                  className="inline-flex min-h-[40px] items-center gap-2 rounded-md bg-[#C8A97E] px-4 text-xs font-medium text-[#0B0B0D] hover:bg-[#D9BE97] cursor-pointer"
+                  className="inline-flex min-h-[40px] items-center gap-2 rounded-md bg-[#E2B96F] px-4 text-xs font-medium text-[#070B14] hover:bg-[#F0D194] cursor-pointer"
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />
                   <span>Add Project</span>
@@ -751,17 +751,17 @@ export const AdminPage: React.FC = () => {
               {projectFormOpen && (
                 <form
                   onSubmit={handleSaveProject}
-                  className="rounded-xl border border-[#C8A97E]/40 bg-[#111114] p-6 space-y-5"
+                  className="rounded-xl border border-[#E2B96F]/40 bg-[#0C1220] p-6 space-y-5"
                 >
                   <div className="flex items-center justify-between">
-                    <h3 className="font-editorial text-2xl text-[#F5F0E8]">
+                    <h3 className="font-editorial text-2xl text-[#F3F6FB]">
                       {editingProject ? 'Edit Project' : 'New Portfolio Project'}
                     </h3>
                     <button
                       type="button"
                       onClick={() => setProjectFormOpen(false)}
                       aria-label="Close form"
-                      className="text-[#8A8378] hover:text-[#F5F0E8] cursor-pointer"
+                      className="text-[#7687A6] hover:text-[#F3F6FB] cursor-pointer"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -782,7 +782,7 @@ export const AdminPage: React.FC = () => {
                       className={inputClass}
                     >
                       {PROJECT_CATEGORIES.map((c) => (
-                        <option key={c} value={c} className="bg-[#151518]">{c}</option>
+                        <option key={c} value={c} className="bg-[#101728]">{c}</option>
                       ))}
                     </select>
                   </div>
@@ -799,7 +799,7 @@ export const AdminPage: React.FC = () => {
                     placeholder="Full project description"
                     value={pDescription}
                     onChange={(e) => setPDescription(e.target.value)}
-                    className="w-full rounded-md border border-[#26262B] bg-[#0B0B0D] px-3.5 py-2.5 text-sm text-[#F5F0E8] focus:border-[#C8A97E] focus:outline-none"
+                    className="w-full rounded-md border border-[#1F2D4A] bg-[#070B14] px-3.5 py-2.5 text-sm text-[#F3F6FB] focus:border-[#E2B96F] focus:outline-none"
                   />
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div className="flex gap-2">
@@ -810,7 +810,7 @@ export const AdminPage: React.FC = () => {
                         onChange={(e) => setPThumb(e.target.value)}
                         className={inputClass}
                       />
-                      <label className="inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-[#32323A] px-3 text-xs text-[#F5F0E8] hover:border-[#C8A97E]">
+                      <label className="inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-[#293A5E] px-3 text-xs text-[#F3F6FB] hover:border-[#E2B96F]">
                         <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Upload</span>
                         <input
@@ -859,14 +859,14 @@ export const AdminPage: React.FC = () => {
                     <button
                       type="submit"
                       disabled={pBusy}
-                      className="rounded-md bg-[#C8A97E] px-5 py-2.5 text-xs font-medium text-[#0B0B0D] hover:bg-[#D9BE97] disabled:opacity-60 cursor-pointer"
+                      className="rounded-md bg-[#E2B96F] px-5 py-2.5 text-xs font-medium text-[#070B14] hover:bg-[#F0D194] disabled:opacity-60 cursor-pointer"
                     >
                       {pBusy ? 'Saving...' : editingProject ? 'Save Changes' : 'Create Project'}
                     </button>
                     <button
                       type="button"
                       onClick={() => setProjectFormOpen(false)}
-                      className="rounded-md border border-[#32323A] px-5 py-2.5 text-xs text-[#B8B1A6] hover:text-[#F5F0E8] cursor-pointer"
+                      className="rounded-md border border-[#293A5E] px-5 py-2.5 text-xs text-[#A9B7CF] hover:text-[#F3F6FB] cursor-pointer"
                     >
                       Cancel
                     </button>
@@ -874,9 +874,9 @@ export const AdminPage: React.FC = () => {
                 </form>
               )}
 
-              <div className="rounded-xl border border-[#26262B] bg-[#111114] overflow-x-auto">
+              <div className="rounded-xl border border-[#1F2D4A] bg-[#0C1220] overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-[#26262B] text-xs uppercase tracking-[0.12em] text-[#8A8378]">
+                  <thead className="border-b border-[#1F2D4A] text-xs uppercase tracking-[0.12em] text-[#7687A6]">
                     <tr>
                       <th className="px-6 py-3 font-medium">Title</th>
                       <th className="px-6 py-3 font-medium">Category</th>
@@ -885,23 +885,23 @@ export const AdminPage: React.FC = () => {
                       <th className="px-6 py-3 font-medium text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#26262B]">
+                  <tbody className="divide-y divide-[#1F2D4A]">
                     {projects.map((p) => (
-                      <tr key={p.id} className="hover:bg-[#151518]">
-                        <td className="px-6 py-3.5 text-[#F5F0E8] font-medium">{p.title}</td>
-                        <td className="px-6 py-3.5 text-[#B8B1A6]">{p.category}</td>
+                      <tr key={p.id} className="hover:bg-[#101728]">
+                        <td className="px-6 py-3.5 text-[#F3F6FB] font-medium">{p.title}</td>
+                        <td className="px-6 py-3.5 text-[#A9B7CF]">{p.category}</td>
                         <td className="px-6 py-3.5">
                           <button
                             type="button"
                             onClick={() => handleTogglePublish(p)}
                             className={`text-xs underline underline-offset-4 cursor-pointer ${
-                              p.isPublished !== false ? 'text-[#C8A97E]' : 'text-[#8A8378]'
+                              p.isPublished !== false ? 'text-[#E2B96F]' : 'text-[#7687A6]'
                             }`}
                           >
                             {p.isPublished !== false ? 'Published' : 'Draft'}
                           </button>
                         </td>
-                        <td className="px-6 py-3.5 text-xs text-[#C8A97E]">
+                        <td className="px-6 py-3.5 text-xs text-[#E2B96F]">
                           {p.isFeatured ? 'Yes' : 'No'}
                         </td>
                         <td className="px-6 py-3.5 text-right whitespace-nowrap space-x-2">
@@ -909,7 +909,7 @@ export const AdminPage: React.FC = () => {
                             type="button"
                             onClick={() => openEditProject(p)}
                             aria-label={`Edit ${p.title}`}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded border border-[#26262B] text-[#B8B1A6] hover:text-[#F5F0E8] cursor-pointer"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded border border-[#1F2D4A] text-[#A9B7CF] hover:text-[#F3F6FB] cursor-pointer"
                           >
                             <Pencil className="h-3.5 w-3.5" />
                           </button>
@@ -917,7 +917,7 @@ export const AdminPage: React.FC = () => {
                             type="button"
                             onClick={() => handleDeleteProject(p.id)}
                             aria-label={`Delete ${p.title}`}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded border border-[#26262B] text-[#B8B1A6] hover:text-red-400 cursor-pointer"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded border border-[#1F2D4A] text-[#A9B7CF] hover:text-red-400 cursor-pointer"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -934,13 +934,13 @@ export const AdminPage: React.FC = () => {
           {activeTab === 'templates' && (
             <div className="mt-8 space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-4">
-                <h2 className="font-editorial text-3xl font-medium text-[#F5F0E8]">
+                <h2 className="font-editorial text-3xl font-medium text-[#F3F6FB]">
                   Website Templates
                 </h2>
                 <button
                   type="button"
                   onClick={openNewTemplate}
-                  className="inline-flex min-h-[40px] items-center gap-2 rounded-md bg-[#C8A97E] px-4 text-xs font-medium text-[#0B0B0D] hover:bg-[#D9BE97] cursor-pointer"
+                  className="inline-flex min-h-[40px] items-center gap-2 rounded-md bg-[#E2B96F] px-4 text-xs font-medium text-[#070B14] hover:bg-[#F0D194] cursor-pointer"
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />
                   <span>Add Template</span>
@@ -957,17 +957,17 @@ export const AdminPage: React.FC = () => {
               {templateFormOpen && (
                 <form
                   onSubmit={handleSaveTemplate}
-                  className="rounded-xl border border-[#C8A97E]/40 bg-[#111114] p-6 space-y-5"
+                  className="rounded-xl border border-[#E2B96F]/40 bg-[#0C1220] p-6 space-y-5"
                 >
                   <div className="flex items-center justify-between">
-                    <h3 className="font-editorial text-2xl text-[#F5F0E8]">
+                    <h3 className="font-editorial text-2xl text-[#F3F6FB]">
                       {editingTemplate ? 'Edit Template' : 'New Template'}
                     </h3>
                     <button
                       type="button"
                       onClick={() => setTemplateFormOpen(false)}
                       aria-label="Close form"
-                      className="text-[#8A8378] hover:text-[#F5F0E8] cursor-pointer"
+                      className="text-[#7687A6] hover:text-[#F3F6FB] cursor-pointer"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -988,7 +988,7 @@ export const AdminPage: React.FC = () => {
                       className={inputClass}
                     >
                       {TEMPLATE_GROUPS.map((g) => (
-                        <option key={g} value={g} className="bg-[#151518]">{g}</option>
+                        <option key={g} value={g} className="bg-[#101728]">{g}</option>
                       ))}
                     </select>
                     <input
@@ -1017,7 +1017,7 @@ export const AdminPage: React.FC = () => {
                         onChange={(e) => setTImage(e.target.value)}
                         className={inputClass}
                       />
-                      <label className="inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-[#32323A] px-3 text-xs text-[#F5F0E8] hover:border-[#C8A97E]">
+                      <label className="inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-[#293A5E] px-3 text-xs text-[#F3F6FB] hover:border-[#E2B96F]">
                         <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Upload</span>
                         <input
@@ -1048,14 +1048,14 @@ export const AdminPage: React.FC = () => {
                     <button
                       type="submit"
                       disabled={tBusy}
-                      className="rounded-md bg-[#C8A97E] px-5 py-2.5 text-xs font-medium text-[#0B0B0D] hover:bg-[#D9BE97] disabled:opacity-60 cursor-pointer"
+                      className="rounded-md bg-[#E2B96F] px-5 py-2.5 text-xs font-medium text-[#070B14] hover:bg-[#F0D194] disabled:opacity-60 cursor-pointer"
                     >
                       {tBusy ? 'Saving...' : editingTemplate ? 'Save Changes' : 'Create Template'}
                     </button>
                     <button
                       type="button"
                       onClick={() => setTemplateFormOpen(false)}
-                      className="rounded-md border border-[#32323A] px-5 py-2.5 text-xs text-[#B8B1A6] hover:text-[#F5F0E8] cursor-pointer"
+                      className="rounded-md border border-[#293A5E] px-5 py-2.5 text-xs text-[#A9B7CF] hover:text-[#F3F6FB] cursor-pointer"
                     >
                       Cancel
                     </button>
@@ -1063,9 +1063,9 @@ export const AdminPage: React.FC = () => {
                 </form>
               )}
 
-              <div className="rounded-xl border border-[#26262B] bg-[#111114] overflow-x-auto">
+              <div className="rounded-xl border border-[#1F2D4A] bg-[#0C1220] overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-[#26262B] text-xs uppercase tracking-[0.12em] text-[#8A8378]">
+                  <thead className="border-b border-[#1F2D4A] text-xs uppercase tracking-[0.12em] text-[#7687A6]">
                     <tr>
                       <th className="px-6 py-3 font-medium">Name</th>
                       <th className="px-6 py-3 font-medium">Group</th>
@@ -1074,18 +1074,18 @@ export const AdminPage: React.FC = () => {
                       <th className="px-6 py-3 font-medium text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#26262B]">
+                  <tbody className="divide-y divide-[#1F2D4A]">
                     {templates.map((t) => (
-                      <tr key={t.id} className="hover:bg-[#151518]">
-                        <td className="px-6 py-3.5 text-[#F5F0E8] font-medium">{t.name}</td>
-                        <td className="px-6 py-3.5 text-[#B8B1A6]">{t.categoryGroup}</td>
-                        <td className="px-6 py-3.5 text-[#B8B1A6]">{t.subCategory}</td>
+                      <tr key={t.id} className="hover:bg-[#101728]">
+                        <td className="px-6 py-3.5 text-[#F3F6FB] font-medium">{t.name}</td>
+                        <td className="px-6 py-3.5 text-[#A9B7CF]">{t.categoryGroup}</td>
+                        <td className="px-6 py-3.5 text-[#A9B7CF]">{t.subCategory}</td>
                         <td className="px-6 py-3.5">
                           <button
                             type="button"
                             onClick={() => handleToggleTemplateActive(t)}
                             className={`text-xs underline underline-offset-4 cursor-pointer ${
-                              t.isActive ? 'text-[#C8A97E]' : 'text-[#8A8378]'
+                              t.isActive ? 'text-[#E2B96F]' : 'text-[#7687A6]'
                             }`}
                           >
                             {t.isActive ? 'Active' : 'Inactive'}
@@ -1095,7 +1095,7 @@ export const AdminPage: React.FC = () => {
                           <Link
                             to={t.previewUrl}
                             aria-label={`Preview ${t.name}`}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded border border-[#26262B] text-[#B8B1A6] hover:text-[#F5F0E8]"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded border border-[#1F2D4A] text-[#A9B7CF] hover:text-[#F3F6FB]"
                           >
                             <ExternalLink className="h-3.5 w-3.5" />
                           </Link>
@@ -1103,7 +1103,7 @@ export const AdminPage: React.FC = () => {
                             type="button"
                             onClick={() => openEditTemplate(t)}
                             aria-label={`Edit ${t.name}`}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded border border-[#26262B] text-[#B8B1A6] hover:text-[#F5F0E8] cursor-pointer"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded border border-[#1F2D4A] text-[#A9B7CF] hover:text-[#F3F6FB] cursor-pointer"
                           >
                             <Pencil className="h-3.5 w-3.5" />
                           </button>
@@ -1111,7 +1111,7 @@ export const AdminPage: React.FC = () => {
                             type="button"
                             onClick={() => handleDeleteTemplate(t.id)}
                             aria-label={`Delete ${t.name}`}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded border border-[#26262B] text-[#B8B1A6] hover:text-red-400 cursor-pointer"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded border border-[#1F2D4A] text-[#A9B7CF] hover:text-red-400 cursor-pointer"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -1127,11 +1127,11 @@ export const AdminPage: React.FC = () => {
           {/* TAB 4: ENQUIRIES */}
           {activeTab === 'enquiries' && (
             <div className="mt-8 space-y-6">
-              <h2 className="font-editorial text-3xl font-medium text-[#F5F0E8]">
+              <h2 className="font-editorial text-3xl font-medium text-[#F3F6FB]">
                 Client Enquiries ({enquiries.length})
               </h2>
               {enquiries.length === 0 ? (
-                <div className="rounded-xl border border-[#26262B] bg-[#111114] p-12 text-center text-sm text-[#8A8378]">
+                <div className="rounded-xl border border-[#1F2D4A] bg-[#0C1220] p-12 text-center text-sm text-[#7687A6]">
                   No enquiries submitted yet. Submissions from /contact and /request-quote appear here securely.
                 </div>
               ) : (
@@ -1139,19 +1139,19 @@ export const AdminPage: React.FC = () => {
                   {enquiries.map((enq) => (
                     <article
                       key={enq.id}
-                      className="rounded-xl border border-[#26262B] bg-[#111114] p-6 space-y-4"
+                      className="rounded-xl border border-[#1F2D4A] bg-[#0C1220] p-6 space-y-4"
                     >
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                         <div>
-                          <h3 className="font-editorial text-2xl font-medium text-[#F5F0E8]">
+                          <h3 className="font-editorial text-2xl font-medium text-[#F3F6FB]">
                             {enq.fullName}
                             {enq.businessName && (
-                              <span className="ml-2 font-sans text-sm font-normal text-[#8A8378]">
+                              <span className="ml-2 font-sans text-sm font-normal text-[#7687A6]">
                                 — {enq.businessName}
                               </span>
                             )}
                           </h3>
-                          <p className="mt-1 text-xs text-[#B8B1A6]">
+                          <p className="mt-1 text-xs text-[#A9B7CF]">
                             {enq.email}
                             {enq.whatsappNumber ? ` · ${enq.whatsappNumber}` : ''}
                             {' · '}
@@ -1168,10 +1168,10 @@ export const AdminPage: React.FC = () => {
                             onChange={(e) =>
                               updateEnquiryStatus(enq.id, e.target.value as EnquiryStatus)
                             }
-                            className="min-h-[36px] rounded border border-[#32323A] bg-[#0B0B0D] px-3 text-xs text-[#C8A97E] focus:border-[#C8A97E] focus:outline-none"
+                            className="min-h-[36px] rounded border border-[#293A5E] bg-[#070B14] px-3 text-xs text-[#E2B96F] focus:border-[#E2B96F] focus:outline-none"
                           >
                             {ENQUIRY_STATUSES.map((s) => (
-                              <option key={s} value={s} className="bg-[#151518] text-[#F5F0E8]">
+                              <option key={s} value={s} className="bg-[#101728] text-[#F3F6FB]">
                                 {s}
                               </option>
                             ))}
@@ -1180,29 +1180,29 @@ export const AdminPage: React.FC = () => {
                             type="button"
                             onClick={() => deleteEnquiry(enq.id)}
                             aria-label={`Delete enquiry from ${enq.fullName}`}
-                            className="inline-flex h-9 w-9 items-center justify-center rounded border border-[#26262B] text-[#8A8378] hover:text-red-400 cursor-pointer"
+                            className="inline-flex h-9 w-9 items-center justify-center rounded border border-[#1F2D4A] text-[#7687A6] hover:text-red-400 cursor-pointer"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         </div>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-[#8A8378] border-t border-[#26262B] pt-3">
+                      <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-[#7687A6] border-t border-[#1F2D4A] pt-3">
                         <span>
                           Service:{' '}
-                          <strong className="text-[#F5F0E8] font-medium">{enq.websiteType}</strong>
+                          <strong className="text-[#F3F6FB] font-medium">{enq.websiteType}</strong>
                         </span>
                         {enq.selectedTemplate && (
                           <span>
                             Template:{' '}
-                            <strong className="text-[#F5F0E8] font-medium">
+                            <strong className="text-[#F3F6FB] font-medium">
                               {enq.selectedTemplate}
                             </strong>
                           </span>
                         )}
                         <span>
                           Budget:{' '}
-                          <strong className="font-mono tabular-nums text-[#C8A97E] font-medium">
+                          <strong className="font-mono tabular-nums text-[#E2B96F] font-medium">
                             {enq.budget}
                           </strong>
                         </span>
@@ -1222,12 +1222,12 @@ export const AdminPage: React.FC = () => {
           {activeTab === 'admins' && (
             <div className="mt-8 space-y-6">
               <div className="space-y-1">
-                <h2 className="font-editorial text-3xl font-medium text-[#F5F0E8]">
+                <h2 className="font-editorial text-3xl font-medium text-[#F3F6FB]">
                   Authorized Administrators
                 </h2>
-                <p className="text-xs text-[#8A8378]">
+                <p className="text-xs text-[#7687A6]">
                   Bootstrapped owner account:{' '}
-                  <code className="font-mono text-[#C8A97E]">
+                  <code className="font-mono text-[#E2B96F]">
                     {FIREBASE_META.bootstrappedOwnerEmail}
                   </code>
                   . Additional verified Google accounts added below gain admin access via{' '}
@@ -1237,13 +1237,13 @@ export const AdminPage: React.FC = () => {
 
               <form
                 onSubmit={handleAddAdmin}
-                className="rounded-xl border border-[#26262B] bg-[#111114] p-6 space-y-4"
+                className="rounded-xl border border-[#1F2D4A] bg-[#0C1220] p-6 space-y-4"
               >
-                <h3 className="font-editorial text-xl text-[#F5F0E8]">Add Administrator</h3>
+                <h3 className="font-editorial text-xl text-[#F3F6FB]">Add Administrator</h3>
                 {aMsg && (
                   <p
                     className={`text-xs ${
-                      aMsg.type === 'ok' ? 'text-[#C8A97E]' : 'text-red-400'
+                      aMsg.type === 'ok' ? 'text-[#E2B96F]' : 'text-red-400'
                     }`}
                   >
                     {aMsg.text}
@@ -1278,23 +1278,23 @@ export const AdminPage: React.FC = () => {
                     onChange={(e) => setARole(e.target.value as 'admin' | 'owner')}
                     className={inputClass}
                   >
-                    <option value="admin" className="bg-[#151518]">Admin</option>
-                    <option value="owner" className="bg-[#151518]">Owner</option>
+                    <option value="admin" className="bg-[#101728]">Admin</option>
+                    <option value="owner" className="bg-[#101728]">Owner</option>
                   </select>
                 </div>
                 <button
                   type="submit"
                   disabled={aBusy}
-                  className="inline-flex min-h-[40px] items-center gap-2 rounded-md bg-[#C8A97E] px-5 text-xs font-medium text-[#0B0B0D] hover:bg-[#D9BE97] disabled:opacity-60 cursor-pointer"
+                  className="inline-flex min-h-[40px] items-center gap-2 rounded-md bg-[#E2B96F] px-5 text-xs font-medium text-[#070B14] hover:bg-[#F0D194] disabled:opacity-60 cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{aBusy ? 'Adding...' : 'Authorize Admin'}</span>
                 </button>
               </form>
 
-              <div className="rounded-xl border border-[#26262B] bg-[#111114] overflow-x-auto">
+              <div className="rounded-xl border border-[#1F2D4A] bg-[#0C1220] overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-[#26262B] text-xs uppercase tracking-[0.12em] text-[#8A8378]">
+                  <thead className="border-b border-[#1F2D4A] text-xs uppercase tracking-[0.12em] text-[#7687A6]">
                     <tr>
                       <th className="px-6 py-3 font-medium">Email</th>
                       <th className="px-6 py-3 font-medium">Name</th>
@@ -1303,27 +1303,27 @@ export const AdminPage: React.FC = () => {
                       <th className="px-6 py-3 font-medium text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#26262B]">
+                  <tbody className="divide-y divide-[#1F2D4A]">
                     {adminUsers.length === 0 ? (
                       <tr>
-                        <td colSpan={5} className="px-6 py-6 text-xs text-[#8A8378]">
+                        <td colSpan={5} className="px-6 py-6 text-xs text-[#7687A6]">
                           No additional admin entries added yet. Only the bootstrapped owner account currently has access.
                         </td>
                       </tr>
                     ) : (
                       adminUsers.map((adm) => (
-                        <tr key={adm.uid} className="hover:bg-[#151518]">
-                          <td className="px-6 py-3.5 text-[#F5F0E8]">{adm.email}</td>
-                          <td className="px-6 py-3.5 text-[#B8B1A6]">{adm.displayName || '—'}</td>
-                          <td className="px-6 py-3.5 font-mono text-xs text-[#8A8378]">{adm.uid}</td>
-                          <td className="px-6 py-3.5 text-xs uppercase text-[#C8A97E]">{adm.role}</td>
+                        <tr key={adm.uid} className="hover:bg-[#101728]">
+                          <td className="px-6 py-3.5 text-[#F3F6FB]">{adm.email}</td>
+                          <td className="px-6 py-3.5 text-[#A9B7CF]">{adm.displayName || '—'}</td>
+                          <td className="px-6 py-3.5 font-mono text-xs text-[#7687A6]">{adm.uid}</td>
+                          <td className="px-6 py-3.5 text-xs uppercase text-[#E2B96F]">{adm.role}</td>
                           <td className="px-6 py-3.5 text-right">
                             <button
                               type="button"
                               onClick={() => handleDeleteAdmin(adm.uid)}
                               disabled={user?.uid === adm.uid}
                               aria-label={`Remove admin ${adm.email}`}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded border border-[#26262B] text-[#B8B1A6] hover:text-red-400 disabled:opacity-40 cursor-pointer"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded border border-[#1F2D4A] text-[#A9B7CF] hover:text-red-400 disabled:opacity-40 cursor-pointer"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -1341,23 +1341,23 @@ export const AdminPage: React.FC = () => {
           {activeTab === 'settings' && (
             <div className="mt-8 max-w-[780px] space-y-6">
               <div className="space-y-1">
-                <h2 className="font-editorial text-3xl font-medium text-[#F5F0E8]">
+                <h2 className="font-editorial text-3xl font-medium text-[#F3F6FB]">
                   Site Settings
                 </h2>
-                <p className="text-xs text-[#8A8378]">
-                  Stored at <code className="font-mono text-[#C8A97E]">siteSettings/global</code>.
+                <p className="text-xs text-[#7687A6]">
+                  Stored at <code className="font-mono text-[#E2B96F]">siteSettings/global</code>.
                   Changes reflect immediately across the header, footer, contact page, and WhatsApp links.
                 </p>
               </div>
 
               <form
                 onSubmit={handleSaveSettings}
-                className="rounded-xl border border-[#26262B] bg-[#111114] p-6 sm:p-8 space-y-5"
+                className="rounded-xl border border-[#1F2D4A] bg-[#0C1220] p-6 sm:p-8 space-y-5"
               >
                 {sMsg && (
                   <p
                     className={`text-xs ${
-                      sMsg.type === 'ok' ? 'text-[#C8A97E]' : 'text-red-400'
+                      sMsg.type === 'ok' ? 'text-[#E2B96F]' : 'text-red-400'
                     }`}
                   >
                     {sMsg.text}
@@ -1452,7 +1452,7 @@ export const AdminPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={sBusy}
-                  className="inline-flex min-h-[42px] items-center justify-center rounded-md bg-[#C8A97E] px-6 text-xs font-medium text-[#0B0B0D] hover:bg-[#D9BE97] disabled:opacity-60 cursor-pointer"
+                  className="inline-flex min-h-[42px] items-center justify-center rounded-md bg-[#E2B96F] px-6 text-xs font-medium text-[#070B14] hover:bg-[#F0D194] disabled:opacity-60 cursor-pointer"
                 >
                   {sBusy ? 'Saving...' : 'Save Site Settings'}
                 </button>
@@ -1462,45 +1462,45 @@ export const AdminPage: React.FC = () => {
 
           {/* TAB 7: FIREBASE INFO & STORAGE RULES */}
           {activeTab === 'firebase' && (
-            <div className="mt-8 rounded-xl border border-[#26262B] bg-[#111114] p-6 sm:p-8 space-y-6">
+            <div className="mt-8 rounded-xl border border-[#1F2D4A] bg-[#0C1220] p-6 sm:p-8 space-y-6">
               <div className="space-y-1">
-                <h2 className="font-editorial text-3xl font-medium text-[#F5F0E8]">
+                <h2 className="font-editorial text-3xl font-medium text-[#F3F6FB]">
                   Firebase Configuration & Storage Rules
                 </h2>
-                <p className="text-sm text-[#B8B1A6]">
+                <p className="text-sm text-[#A9B7CF]">
                   Connected to Google AI Studio&apos;s native Firebase Firestore and Authentication.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 text-xs">
-                <div className="rounded-lg border border-[#26262B] bg-[#0B0B0D] p-4 space-y-1">
-                  <p className="uppercase tracking-[0.12em] text-[#8A8378]">Project ID</p>
-                  <p className="font-mono text-[#F5F0E8] break-all">{FIREBASE_META.projectId}</p>
+                <div className="rounded-lg border border-[#1F2D4A] bg-[#070B14] p-4 space-y-1">
+                  <p className="uppercase tracking-[0.12em] text-[#7687A6]">Project ID</p>
+                  <p className="font-mono text-[#F3F6FB] break-all">{FIREBASE_META.projectId}</p>
                 </div>
-                <div className="rounded-lg border border-[#26262B] bg-[#0B0B0D] p-4 space-y-1">
-                  <p className="uppercase tracking-[0.12em] text-[#8A8378]">Firestore Database ID</p>
-                  <p className="font-mono text-[#F5F0E8] break-all">{FIREBASE_META.databaseId}</p>
+                <div className="rounded-lg border border-[#1F2D4A] bg-[#070B14] p-4 space-y-1">
+                  <p className="uppercase tracking-[0.12em] text-[#7687A6]">Firestore Database ID</p>
+                  <p className="font-mono text-[#F3F6FB] break-all">{FIREBASE_META.databaseId}</p>
                 </div>
-                <div className="rounded-lg border border-[#26262B] bg-[#0B0B0D] p-4 space-y-1">
-                  <p className="uppercase tracking-[0.12em] text-[#8A8378]">Storage Bucket</p>
-                  <p className="font-mono text-[#F5F0E8] break-all">{FIREBASE_META.storageBucket}</p>
+                <div className="rounded-lg border border-[#1F2D4A] bg-[#070B14] p-4 space-y-1">
+                  <p className="uppercase tracking-[0.12em] text-[#7687A6]">Storage Bucket</p>
+                  <p className="font-mono text-[#F3F6FB] break-all">{FIREBASE_META.storageBucket}</p>
                 </div>
-                <div className="rounded-lg border border-[#26262B] bg-[#0B0B0D] p-4 space-y-1">
-                  <p className="uppercase tracking-[0.12em] text-[#8A8378]">Auth Domain</p>
-                  <p className="font-mono text-[#F5F0E8] break-all">{FIREBASE_META.authDomain}</p>
+                <div className="rounded-lg border border-[#1F2D4A] bg-[#070B14] p-4 space-y-1">
+                  <p className="uppercase tracking-[0.12em] text-[#7687A6]">Auth Domain</p>
+                  <p className="font-mono text-[#F3F6FB] break-all">{FIREBASE_META.authDomain}</p>
                 </div>
               </div>
 
               <div className="space-y-2">
-                <p className="text-sm font-medium text-[#F5F0E8]">
+                <p className="text-sm font-medium text-[#F3F6FB]">
                   Firebase Storage Rules (for Admin Image Uploads)
                 </p>
-                <p className="text-xs leading-relaxed text-[#B8B1A6]">
+                <p className="text-xs leading-relaxed text-[#A9B7CF]">
                   Apply these rules in Firebase Console → Storage → Rules so only verified NEXORA
                   administrators can upload images to <code className="font-mono">projects/</code>{' '}
                   and <code className="font-mono">templates/</code>.
                 </p>
-                <pre className="overflow-x-auto rounded-lg border border-[#26262B] bg-[#0B0B0D] p-4 font-mono text-[11px] leading-relaxed text-[#D6CFC5]">
+                <pre className="overflow-x-auto rounded-lg border border-[#1F2D4A] bg-[#070B14] p-4 font-mono text-[11px] leading-relaxed text-[#D6CFC5]">
                   {STORAGE_RULES_SNIPPET}
                 </pre>
               </div>

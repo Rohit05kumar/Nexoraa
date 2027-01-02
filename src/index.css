@@ -5,33 +5,34 @@
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-obsidian: #0B0B0D;
-  --color-charcoal: #111114;
-  --color-surface: #151518;
-  --color-elevated: #1C1C20;
-  --color-hairline: #26262B;
-  --color-ivory: #F5F0E8;
-  --color-sand: #B8B1A6;
-  --color-muted: #8A8378;
-  --color-gold: #C8A97E;
-  --color-gold-hover: #D9BE97;
-  --color-gold-dim: #9C805B;
+  --color-obsidian: #070B14;
+  --color-charcoal: #0C1220;
+  --color-surface: #101728;
+  --color-elevated: #162036;
+  --color-hairline: #1F2D4A;
+  --color-ivory: #F3F6FB;
+  --color-sand: #A9B7CF;
+  --color-muted: #7687A6;
+  --color-gold: #E2B96F;
+  --color-gold-hover: #F0D194;
+  --color-gold-dim: #B58F4B;
 }
 
 @layer base {
   html {
-    background-color: #0B0B0D;
-    color: #F5F0E8;
+    background-color: #070B14;
+    color: #F3F6FB;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    scroll-padding-top: 68px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   body {
     overflow-x: hidden;
-    background-color: #0B0B0D;
-    color: #F5F0E8;
+    background-color: #070B14;
+    color: #F3F6FB;
   }
 
   h1, h2, h3, .font-editorial {
@@ -43,24 +44,23 @@
   }
 
   :focus-visible {
-    outline: 2px solid #C8A97E;
+    outline: 2px solid #E2B96F;
     outline-offset: 2px;
   }
 
-  /* Custom refined scrollbar */
   ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
   }
   ::-webkit-scrollbar-track {
-    background: #0B0B0D;
+    background: #070B14;
   }
   ::-webkit-scrollbar-thumb {
-    background: #26262B;
+    background: #1F2D4A;
     border-radius: 4px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #3A3A42;
+    background: #344A75;
   }
 }
 
@@ -68,12 +68,53 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Smooth GPU-composited 3D wordmark rotation & shimmer */
+@keyframes nexoraWordmark3D {
+  0%, 100% {
+    transform: perspective(900px) rotateX(8deg) rotateY(-12deg) translateY(0px);
+  }
+  50% {
+    transform: perspective(900px) rotateX(-5deg) rotateY(12deg) translateY(-4px);
+  }
+}
+
+@keyframes nexoraGoldSheen {
+  0% {
+    background-position: -180% 50%;
+  }
+  100% {
+    background-position: 220% 50%;
+  }
+}
+
+.nexora-wordmark-3d {
+  animation: nexoraWordmark3D 7.5s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+
+.nexora-gold-face {
+  background: linear-gradient(
+    110deg,
+    #B58F4B 0%,
+    #E2B96F 24%,
+    #FFF3D4 46%,
+    #E2B96F 64%,
+    #94713A 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: nexoraGoldSheen 5.2s linear infinite;
+}
+
+/* Gentle compositor-only floating for orbiting 3D faces */
 @keyframes nexoraFloatA {
   0%, 100% {
     translate: 0 0px;
   }
   50% {
-    translate: 0 -7px;
+    translate: 0 -8px;
   }
 }
 
@@ -82,16 +123,33 @@
     translate: 0 0px;
   }
   50% {
-    translate: 0 7px;
+    translate: 0 8px;
   }
 }
 
 .nexora-float-a {
-  animation: nexoraFloatA 5.4s ease-in-out infinite;
+  animation: nexoraFloatA 5.2s ease-in-out infinite;
 }
 
 .nexora-float-b {
-  animation: nexoraFloatB 6.2s ease-in-out infinite;
+  animation: nexoraFloatB 6.1s ease-in-out infinite;
+}
+
+/* Smooth GPU-composited slow 3D cube orbit */
+@keyframes nexoraCubeSpin {
+  0% {
+    transform: rotateX(-12deg) rotateY(0deg);
+  }
+  50% {
+    transform: rotateX(-6deg) rotateY(180deg);
+  }
+  100% {
+    transform: rotateX(-12deg) rotateY(360deg);
+  }
+}
+
+.nexora-cube-spin {
+  animation: nexoraCubeSpin 22s linear infinite;
 }
 
 /* Reduced motion preference */

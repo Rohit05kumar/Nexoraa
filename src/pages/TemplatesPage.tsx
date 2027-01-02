@@ -46,18 +46,18 @@ export const TemplatesPage: React.FC = () => {
       />
 
       {/* Header */}
-      <section className="border-b border-[#26262B] bg-[#0B0B0D] py-16 lg:py-24">
+      <section className="border-b border-[#1F2D4A] bg-[#070B14] py-16 lg:py-24">
         <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
-          <p className="text-xs font-medium tracking-[0.22em] uppercase text-[#C8A97E]">
+          <p className="text-xs font-medium tracking-[0.22em] uppercase text-[#E2B96F]">
             Website Template Library
           </p>
           <h1
-            className="mt-4 max-w-3xl font-editorial font-medium leading-[1.06] text-[#F5F0E8]"
+            className="mt-4 max-w-3xl font-editorial font-medium leading-[1.06] text-[#F3F6FB]"
             style={{ fontSize: 'clamp(2.5rem, 4.8vw, 4.25rem)' }}
           >
             Choose a Starting Direction Built For Your Industry
           </h1>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#B8B1A6]">
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#A9B7CF]">
             Browse {activeTemplates.length} distinct interactive website concepts. Open any live
             preview to test the layout across desktop and mobile, then select a design to tailor
             around your brand.
@@ -85,8 +85,8 @@ export const TemplatesPage: React.FC = () => {
                     onClick={() => setSelectedGroup(group)}
                     className={`min-h-[40px] rounded-md px-4 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       isActive
-                        ? 'bg-[#C8A97E] text-[#0B0B0D]'
-                        : 'border border-[#26262B] bg-[#151518] text-[#B8B1A6] hover:border-[#3E3E48] hover:text-[#F5F0E8]'
+                        ? 'bg-[#E2B96F] text-[#070B14]'
+                        : 'border border-[#1F2D4A] bg-[#101728] text-[#A9B7CF] hover:border-[#3E3E48] hover:text-[#F3F6FB]'
                     }`}
                   >
                     {group} <span className="ml-1 opacity-70 font-mono tabular-nums">{count}</span>
@@ -97,7 +97,7 @@ export const TemplatesPage: React.FC = () => {
 
             <div className="relative w-full lg:w-72">
               <Search
-                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A8378]"
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7687A6]"
                 aria-hidden="true"
               />
               <input
@@ -106,7 +106,7 @@ export const TemplatesPage: React.FC = () => {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search e.g. Bakery, Fashion, Gym..."
                 aria-label="Search website templates"
-                className="min-h-[42px] w-full rounded-md border border-[#26262B] bg-[#151518] pl-10 pr-4 text-sm text-[#F5F0E8] placeholder:text-[#787166] focus:border-[#C8A97E] focus:outline-none"
+                className="min-h-[42px] w-full rounded-md border border-[#1F2D4A] bg-[#101728] pl-10 pr-4 text-sm text-[#F3F6FB] placeholder:text-[#787166] focus:border-[#E2B96F] focus:outline-none"
               />
             </div>
           </div>
@@ -114,12 +114,12 @@ export const TemplatesPage: React.FC = () => {
       </section>
 
       {/* Template Grid */}
-      <section className="bg-[#111114] py-16 lg:py-24">
+      <section className="bg-[#0C1220] py-16 lg:py-24">
         <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
           {filtered.length === 0 ? (
-            <div className="rounded-xl border border-[#26262B] bg-[#151518] px-6 py-20 text-center">
-              <p className="font-editorial text-2xl text-[#F5F0E8]">No templates match your search.</p>
-              <p className="mt-2 text-sm text-[#B8B1A6]">
+            <div className="rounded-xl border border-[#1F2D4A] bg-[#101728] px-6 py-20 text-center">
+              <p className="font-editorial text-2xl text-[#F3F6FB]">No templates match your search.</p>
+              <p className="mt-2 text-sm text-[#A9B7CF]">
                 Try a different keyword or browse all categories.
               </p>
               <button
@@ -128,7 +128,7 @@ export const TemplatesPage: React.FC = () => {
                   setSelectedGroup('All');
                   setSearchQuery('');
                 }}
-                className="mt-6 rounded-md bg-[#C8A97E] px-5 py-2.5 text-sm font-medium text-[#0B0B0D] hover:bg-[#D9BE97] transition-colors"
+                className="mt-6 rounded-md bg-[#E2B96F] px-5 py-2.5 text-sm font-medium text-[#070B14] hover:bg-[#F0D194] transition-colors"
               >
                 Reset Filters
               </button>
@@ -143,7 +143,7 @@ export const TemplatesPage: React.FC = () => {
 
                 return (
                   <Reveal key={tpl.id} delay={(idx % 3) * 0.05} className="group flex flex-col">
-                    <article className="flex h-full flex-col rounded-xl border border-[#26262B] bg-[#151518] p-4 transition-colors hover:border-[#3A3A42]">
+                    <article className="flex h-full flex-col rounded-xl border border-[#1F2D4A] bg-[#101728] p-4 transition-colors hover:border-[#344A75]">
                       {isExternal ? (
                         <a href={safePreview} target="_blank" rel="noopener noreferrer" className="block">
                           <TemplateVisualCard template={tpl} />
@@ -156,26 +156,26 @@ export const TemplatesPage: React.FC = () => {
 
                       <div className="mt-5 flex flex-1 flex-col justify-between px-1 pb-1">
                         <div>
-                          <div className="flex items-center gap-2 text-xs text-[#8A8378]">
-                            <span className="text-[#C8A97E]">{tpl.categoryGroup}</span>
+                          <div className="flex items-center gap-2 text-xs text-[#7687A6]">
+                            <span className="text-[#E2B96F]">{tpl.categoryGroup}</span>
                             <span aria-hidden="true">·</span>
                             <span>{tpl.subCategory}</span>
                           </div>
-                          <h2 className="mt-1.5 font-editorial text-2xl font-medium text-[#F5F0E8]">
+                          <h2 className="mt-1.5 font-editorial text-2xl font-medium text-[#F3F6FB]">
                             {tpl.name}
                           </h2>
-                          <p className="mt-2 text-sm leading-relaxed text-[#B8B1A6]">
+                          <p className="mt-2 text-sm leading-relaxed text-[#A9B7CF]">
                             {tpl.shortDescription}
                           </p>
                         </div>
 
-                        <div className="mt-6 grid grid-cols-2 gap-2.5 border-t border-[#26262B] pt-4">
+                        <div className="mt-6 grid grid-cols-2 gap-2.5 border-t border-[#1F2D4A] pt-4">
                           {isExternal ? (
                             <a
                               href={safePreview}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-md border border-[#32323A] px-3 text-xs font-medium text-[#F5F0E8] hover:border-[#C8A97E] hover:text-[#C8A97E] transition-colors whitespace-nowrap"
+                              className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-md border border-[#293A5E] px-3 text-xs font-medium text-[#F3F6FB] hover:border-[#E2B96F] hover:text-[#E2B96F] transition-colors whitespace-nowrap"
                             >
                               <span>Preview Website</span>
                               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -183,7 +183,7 @@ export const TemplatesPage: React.FC = () => {
                           ) : (
                             <Link
                               to={safePreview}
-                              className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-md border border-[#32323A] px-3 text-xs font-medium text-[#F5F0E8] hover:border-[#C8A97E] hover:text-[#C8A97E] transition-colors whitespace-nowrap"
+                              className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-md border border-[#293A5E] px-3 text-xs font-medium text-[#F3F6FB] hover:border-[#E2B96F] hover:text-[#E2B96F] transition-colors whitespace-nowrap"
                             >
                               <span>Preview Website</span>
                               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -200,7 +200,7 @@ export const TemplatesPage: React.FC = () => {
                                     ? 'Portfolio Websites'
                                     : 'Business Websites'
                             )}`}
-                            className="inline-flex min-h-[40px] items-center justify-center rounded-md bg-[#C8A97E] px-3 text-xs font-medium text-[#0B0B0D] hover:bg-[#D9BE97] transition-colors whitespace-nowrap"
+                            className="inline-flex min-h-[40px] items-center justify-center rounded-md bg-[#E2B96F] px-3 text-xs font-medium text-[#070B14] hover:bg-[#F0D194] transition-colors whitespace-nowrap"
                           >
                             Choose This Design
                           </Link>

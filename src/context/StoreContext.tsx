@@ -52,10 +52,10 @@ const DEFAULT_SETTINGS: SiteSettings = {
 };
 
 const DEFAULT_PALETTE: TemplatePalette = {
-  bg: '#111114',
+  bg: '#0C1220',
   surface: '#1A1A1E',
-  accent: '#C8A97E',
-  ink: '#F5F0E8',
+  accent: '#E2B96F',
+  ink: '#F3F6FB',
 };
 
 const VALID_ID_REGEX = /^[a-zA-Z0-9_-]+$/;

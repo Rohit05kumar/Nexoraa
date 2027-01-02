@@ -30,6 +30,19 @@ export default defineConfig(() => {
           }
         },
       },
+      {
+        name: 'remove-pages-redirects-for-workers',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error) {
+            return;
+          }
+          const redirectsPath = path.resolve(configDir, 'dist', '_redirects');
+          if (fs.existsSync(redirectsPath)) {
+            fs.rmSync(redirectsPath, {force: true});
+          }
+        },
+      },
     ],
     build: {
       target: 'es2020',

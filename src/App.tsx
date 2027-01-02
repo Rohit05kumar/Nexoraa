@@ -40,7 +40,7 @@ const NotFoundPage = lazy(() =>
 function PageLoader() {
   return (
     <div
-      className="min-h-[60vh] flex items-center justify-center bg-[#0B0B0D] text-xs tracking-[0.2em] uppercase text-[#C8A97E]"
+      className="min-h-[60vh] flex items-center justify-center bg-[#070B14] text-xs tracking-[0.2em] uppercase text-[#E2B96F]"
       role="status"
       aria-live="polite"
     >

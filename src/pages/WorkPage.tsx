@@ -40,18 +40,18 @@ export const WorkPage: React.FC = () => {
       />
 
       {/* Header */}
-      <section className="border-b border-[#26262B] bg-[#0B0B0D] py-16 lg:py-24">
+      <section className="border-b border-[#1F2D4A] bg-[#070B14] py-16 lg:py-24">
         <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
-          <p className="text-xs font-medium tracking-[0.22em] uppercase text-[#C8A97E]">
+          <p className="text-xs font-medium tracking-[0.22em] uppercase text-[#E2B96F]">
             Portfolio & Concepts
           </p>
           <h1
-            className="mt-4 max-w-3xl font-editorial font-medium leading-[1.06] text-[#F5F0E8]"
+            className="mt-4 max-w-3xl font-editorial font-medium leading-[1.06] text-[#F3F6FB]"
             style={{ fontSize: 'clamp(2.5rem, 4.8vw, 4.25rem)' }}
           >
             Selected Digital Concepts
           </h1>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#B8B1A6]">
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#A9B7CF]">
             All projects displayed here are original demonstration and concept builds created to
             illustrate design standards, responsive engineering, and industry-specific layouts.
             None represent fabricated client engagements.
@@ -74,8 +74,8 @@ export const WorkPage: React.FC = () => {
                   onClick={() => setActiveCategory(category)}
                   className={`min-h-[40px] rounded-md px-4 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     isActive
-                      ? 'bg-[#C8A97E] text-[#0B0B0D]'
-                      : 'border border-[#26262B] bg-[#151518] text-[#B8B1A6] hover:border-[#3E3E48] hover:text-[#F5F0E8]'
+                      ? 'bg-[#E2B96F] text-[#070B14]'
+                      : 'border border-[#1F2D4A] bg-[#101728] text-[#A9B7CF] hover:border-[#3E3E48] hover:text-[#F3F6FB]'
                   }`}
                 >
                   {category}
@@ -87,20 +87,20 @@ export const WorkPage: React.FC = () => {
       </section>
 
       {/* Project Grid */}
-      <section className="bg-[#111114] py-16 lg:py-24">
+      <section className="bg-[#0C1220] py-16 lg:py-24">
         <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
           {filtered.length === 0 ? (
-            <div className="rounded-xl border border-[#26262B] bg-[#151518] px-6 py-20 text-center">
-              <p className="font-editorial text-2xl text-[#F5F0E8]">
+            <div className="rounded-xl border border-[#1F2D4A] bg-[#101728] px-6 py-20 text-center">
+              <p className="font-editorial text-2xl text-[#F3F6FB]">
                 No concept projects in this category yet.
               </p>
-              <p className="mt-2 text-sm text-[#B8B1A6]">
+              <p className="mt-2 text-sm text-[#A9B7CF]">
                 Switch back to all categories or explore our website template library.
               </p>
               <button
                 type="button"
                 onClick={() => setActiveCategory('All')}
-                className="mt-6 rounded-md bg-[#C8A97E] px-5 py-2.5 text-sm font-medium text-[#0B0B0D] hover:bg-[#D9BE97] transition-colors"
+                className="mt-6 rounded-md bg-[#E2B96F] px-5 py-2.5 text-sm font-medium text-[#070B14] hover:bg-[#F0D194] transition-colors"
               >
                 Show All Projects
               </button>
@@ -115,10 +115,10 @@ export const WorkPage: React.FC = () => {
 
                 return (
                   <Reveal key={project.id} delay={idx * 0.05} className="group">
-                    <article className="flex h-full flex-col overflow-hidden rounded-xl border border-[#26262B] bg-[#151518] transition-colors hover:border-[#3A3A42]">
+                    <article className="flex h-full flex-col overflow-hidden rounded-xl border border-[#1F2D4A] bg-[#101728] transition-colors hover:border-[#344A75]">
                       <Link
                         to={`/work/${project.slug}`}
-                        className="relative aspect-[4/3] w-full overflow-hidden bg-[#1C1C20]"
+                        className="relative aspect-[4/3] w-full overflow-hidden bg-[#162036]"
                       >
                         <img
                           src={project.thumbnailUrl || ASSETS.heroStudio}
@@ -132,28 +132,28 @@ export const WorkPage: React.FC = () => {
                       </Link>
                       <div className="flex flex-1 flex-col justify-between p-6 sm:p-8">
                         <div>
-                          <div className="flex flex-wrap items-center gap-2 text-xs text-[#8A8378]">
-                            <span className="text-[#C8A97E]">{project.category}</span>
+                          <div className="flex flex-wrap items-center gap-2 text-xs text-[#7687A6]">
+                            <span className="text-[#E2B96F]">{project.category}</span>
                             <span aria-hidden="true">·</span>
                             <span>{project.isDemoConcept ? 'DEMO / CONCEPT PROJECT' : 'Featured Build'}</span>
                           </div>
-                          <h2 className="mt-2.5 font-editorial text-3xl font-medium text-[#F5F0E8]">
+                          <h2 className="mt-2.5 font-editorial text-3xl font-medium text-[#F3F6FB]">
                             <Link
                               to={`/work/${project.slug}`}
-                              className="hover:text-[#C8A97E] transition-colors"
+                              className="hover:text-[#E2B96F] transition-colors"
                             >
                               {project.title}
                             </Link>
                           </h2>
-                          <p className="mt-3 text-sm leading-relaxed text-[#B8B1A6]">
+                          <p className="mt-3 text-sm leading-relaxed text-[#A9B7CF]">
                             {project.summary}
                           </p>
                         </div>
 
-                        <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-[#26262B] pt-5">
+                        <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-[#1F2D4A] pt-5">
                           <Link
                             to={`/work/${project.slug}`}
-                            className="text-sm text-[#B8B1A6] hover:text-[#F5F0E8] transition-colors"
+                            className="text-sm text-[#A9B7CF] hover:text-[#F3F6FB] transition-colors"
                           >
                             View Project Details
                           </Link>
@@ -163,7 +163,7 @@ export const WorkPage: React.FC = () => {
                               href={safeDemo}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 rounded-md bg-[#C8A97E] px-4 py-2 text-xs font-medium text-[#0B0B0D] hover:bg-[#D9BE97] transition-colors"
+                              className="inline-flex items-center gap-1.5 rounded-md bg-[#E2B96F] px-4 py-2 text-xs font-medium text-[#070B14] hover:bg-[#F0D194] transition-colors"
                             >
                               <span>View Demo</span>
                               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -171,7 +171,7 @@ export const WorkPage: React.FC = () => {
                           ) : (
                             <Link
                               to={safeDemo}
-                              className="inline-flex items-center gap-1.5 rounded-md bg-[#C8A97E] px-4 py-2 text-xs font-medium text-[#0B0B0D] hover:bg-[#D9BE97] transition-colors"
+                              className="inline-flex items-center gap-1.5 rounded-md bg-[#E2B96F] px-4 py-2 text-xs font-medium text-[#070B14] hover:bg-[#F0D194] transition-colors"
                             >
                               <span>View Demo</span>
                               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

@@ -44,7 +44,7 @@ export const TiltCard: React.FC<TiltCardProps> = ({
       el.style.transform = `perspective(1200px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateZ(6px)`;
       if (glareRef.current) {
         glareRef.current.style.opacity = '0.14';
-        glareRef.current.style.background = `radial-gradient(380px circle at ${(px * 100).toFixed(1)}% ${(py * 100).toFixed(1)}%, rgba(200, 169, 126, 0.48), transparent 62%)`;
+        glareRef.current.style.background = `radial-gradient(380px circle at ${(px * 100).toFixed(1)}% ${(py * 100).toFixed(1)}%, rgba(226, 185, 111, 0.48), transparent 62%)`;
       }
     });
   };

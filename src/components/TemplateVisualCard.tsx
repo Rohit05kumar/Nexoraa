@@ -33,7 +33,7 @@ export const TemplateVisualCard: React.FC<TemplateVisualCardProps> = ({
 
   return (
     <div
-      className={`relative aspect-[4/3] w-full overflow-hidden rounded-lg border border-[#26262B] bg-[#151518] ${className}`}
+      className={`relative aspect-[4/3] w-full overflow-hidden rounded-lg border border-[#1F2D4A] bg-[#101728] ${className}`}
     >
       {showImage ? (
         <div className="relative h-full w-full">
@@ -49,7 +49,7 @@ export const TemplateVisualCard: React.FC<TemplateVisualCardProps> = ({
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
           <div className="absolute bottom-3.5 left-4 right-4 flex items-end justify-between gap-2">
             <div className="min-w-0">
-              <p className="font-editorial text-2xl leading-none text-[#F5F0E8] truncate">
+              <p className="font-editorial text-2xl leading-none text-[#F3F6FB] truncate">
                 {template.name}
               </p>
               <p className="mt-1 text-[11px] text-white/75 truncate">{template.subCategory}</p>
@@ -76,7 +76,7 @@ export const TemplateVisualCard: React.FC<TemplateVisualCardProps> = ({
               <span>Work</span>
               <span
                 className="px-2 py-0.5 font-medium normal-case tracking-normal"
-                style={{ backgroundColor: accent, color: isLight ? '#FAF9F6' : '#0B0B0D' }}
+                style={{ backgroundColor: accent, color: isLight ? '#FAF9F6' : '#070B14' }}
               >
                 Book
               </span>

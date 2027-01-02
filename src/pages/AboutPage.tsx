@@ -60,32 +60,32 @@ export const AboutPage: React.FC = () => {
       />
 
       {/* Editorial Hero */}
-      <section className="border-b border-[#26262B] bg-[#0B0B0D] py-16 lg:py-24">
+      <section className="border-b border-[#1F2D4A] bg-[#070B14] py-16 lg:py-24">
         <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-6 space-y-6">
-              <p className="text-xs font-medium tracking-[0.22em] uppercase text-[#C8A97E]">
+              <p className="text-xs font-medium tracking-[0.22em] uppercase text-[#E2B96F]">
                 About NEXORA
               </p>
               <h1
-                className="font-editorial font-medium leading-[1.06] text-[#F5F0E8]"
+                className="font-editorial font-medium leading-[1.06] text-[#F3F6FB]"
                 style={{ fontSize: 'clamp(2.6rem, 4.8vw, 4.25rem)' }}
               >
                 Digital Experiences, Built With Purpose.
               </h1>
-              <p className="text-base leading-relaxed text-[#B8B1A6]">
+              <p className="text-base leading-relaxed text-[#A9B7CF]">
                 NEXORA is a web development agency focused on helping businesses, founders, and
                 independent brands establish a credible, high-craft presence online. We combine
                 editorial design sensibility with reliable modern frontend and full-stack
                 engineering.
               </p>
-              <p className="text-sm leading-relaxed text-[#8A8378]">
+              <p className="text-sm leading-relaxed text-[#7687A6]">
                 Rather than inventing inflated metrics or template promises, we let our craft,
                 interactive concept library, and disciplined engineering standards speak directly.
               </p>
             </div>
             <div className="lg:col-span-6">
-              <div className="overflow-hidden rounded-xl border border-[#26262B] bg-[#151518] aspect-[4/3]">
+              <div className="overflow-hidden rounded-xl border border-[#1F2D4A] bg-[#101728] aspect-[4/3]">
                 <img
                   src={ASSETS.corporateArch}
                   alt="Minimalist architectural interior representing precision and structural clarity"
@@ -100,13 +100,13 @@ export const AboutPage: React.FC = () => {
       </section>
 
       {/* Four Pillars */}
-      <section className="border-b border-[#26262B] bg-[#111114] py-20 lg:py-28">
+      <section className="border-b border-[#1F2D4A] bg-[#0C1220] py-20 lg:py-28">
         <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
           <Reveal className="max-w-2xl mb-14 space-y-3">
-            <p className="text-xs font-medium tracking-[0.2em] uppercase text-[#C8A97E]">
+            <p className="text-xs font-medium tracking-[0.2em] uppercase text-[#E2B96F]">
               How We Work
             </p>
-            <h2 className="font-editorial text-4xl sm:text-5xl font-medium text-[#F5F0E8]">
+            <h2 className="font-editorial text-4xl sm:text-5xl font-medium text-[#F3F6FB]">
               Principles Behind Every Build
             </h2>
           </Reveal>
@@ -115,11 +115,11 @@ export const AboutPage: React.FC = () => {
             {PRINCIPLES.map((item) => (
               <Reveal
                 key={item.index}
-                className="rounded-xl border border-[#26262B] bg-[#151518] p-8 space-y-3"
+                className="rounded-xl border border-[#1F2D4A] bg-[#101728] p-8 space-y-3"
               >
-                <span className="font-mono text-xs tabular-nums text-[#C8A97E]">{item.index}</span>
-                <h3 className="font-editorial text-3xl font-medium text-[#F5F0E8]">{item.title}</h3>
-                <p className="text-sm sm:text-base leading-relaxed text-[#B8B1A6]">{item.body}</p>
+                <span className="font-mono text-xs tabular-nums text-[#E2B96F]">{item.index}</span>
+                <h3 className="font-editorial text-3xl font-medium text-[#F3F6FB]">{item.title}</h3>
+                <p className="text-sm sm:text-base leading-relaxed text-[#A9B7CF]">{item.body}</p>
               </Reveal>
             ))}
           </div>
@@ -127,48 +127,48 @@ export const AboutPage: React.FC = () => {
       </section>
 
       {/* Workflow */}
-      <section className="border-b border-[#26262B] bg-[#0B0B0D] py-20 lg:py-28">
+      <section className="border-b border-[#1F2D4A] bg-[#070B14] py-20 lg:py-28">
         <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
           <Reveal className="max-w-2xl mb-14 space-y-3">
-            <p className="text-xs font-medium tracking-[0.2em] uppercase text-[#C8A97E]">
+            <p className="text-xs font-medium tracking-[0.2em] uppercase text-[#E2B96F]">
               Project Workflow
             </p>
-            <h2 className="font-editorial text-4xl sm:text-5xl font-medium text-[#F5F0E8]">
+            <h2 className="font-editorial text-4xl sm:text-5xl font-medium text-[#F3F6FB]">
               From Initial Brief to Launch
             </h2>
           </Reveal>
 
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {WORKFLOW.map((stage) => (
-              <Reveal key={stage.step} className="border-t border-[#26262B] pt-6 space-y-3">
-                <span className="font-mono text-xs text-[#C8A97E]">{stage.step}</span>
-                <h3 className="font-editorial text-2xl font-medium text-[#F5F0E8]">
+              <Reveal key={stage.step} className="border-t border-[#1F2D4A] pt-6 space-y-3">
+                <span className="font-mono text-xs text-[#E2B96F]">{stage.step}</span>
+                <h3 className="font-editorial text-2xl font-medium text-[#F3F6FB]">
                   {stage.title}
                 </h3>
-                <p className="text-sm leading-relaxed text-[#B8B1A6]">{stage.body}</p>
+                <p className="text-sm leading-relaxed text-[#A9B7CF]">{stage.body}</p>
               </Reveal>
             ))}
           </div>
 
-          <div className="mt-16 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 border-t border-[#26262B] pt-10">
+          <div className="mt-16 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 border-t border-[#1F2D4A] pt-10">
             <div>
-              <h3 className="font-editorial text-3xl font-medium text-[#F5F0E8]">
+              <h3 className="font-editorial text-3xl font-medium text-[#F3F6FB]">
                 Have a project in mind?
               </h3>
-              <p className="mt-1 text-sm text-[#B8B1A6]">
+              <p className="mt-1 text-sm text-[#A9B7CF]">
                 Start with a concept template or request a tailored quote.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
               <Link
                 to="/templates"
-                className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-[#32323A] px-6 text-sm text-[#F5F0E8] hover:border-[#C8A97E] hover:text-[#C8A97E] transition-colors"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-[#293A5E] px-6 text-sm text-[#F3F6FB] hover:border-[#E2B96F] hover:text-[#E2B96F] transition-colors"
               >
                 Explore Templates
               </Link>
               <Link
                 to="/request-quote"
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-[#C8A97E] px-6 text-sm font-medium text-[#0B0B0D] hover:bg-[#D9BE97] transition-colors"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-[#E2B96F] px-6 text-sm font-medium text-[#070B14] hover:bg-[#F0D194] transition-colors"
               >
                 <span>Start a Project</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />

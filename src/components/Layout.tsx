@@ -29,14 +29,14 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0B0B0D] text-[#F5F0E8]">
+    <div className="min-h-screen flex flex-col bg-[#070B14] text-[#F3F6FB]">
       {/* Sticky Single-Row Header */}
-      <header className="sticky top-0 z-50 border-b border-[#26262B]/90 bg-[#0B0B0D]/95 backdrop-blur-md">
+      <header className="sticky top-0 z-50 border-b border-[#1F2D4A]/90 bg-[#070B14]/95 backdrop-blur-md">
         <div className="mx-auto flex h-[68px] max-w-[1320px] items-center justify-between gap-8 px-5 sm:px-8">
           {/* Zone 1: Clean single-element wordmark */}
           <Link
             to="/"
-            className="font-editorial text-2xl font-semibold tracking-[0.22em] text-[#F5F0E8] hover:text-[#C8A97E] transition-colors whitespace-nowrap shrink-0"
+            className="font-editorial text-2xl font-semibold tracking-[0.22em] text-[#F3F6FB] hover:text-[#E2B96F] transition-colors whitespace-nowrap shrink-0"
             aria-label={`${siteSettings.brandName} Home`}
           >
             {siteSettings.brandName}
@@ -55,8 +55,8 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 className={({ isActive }) =>
                   `relative py-1 whitespace-nowrap shrink-0 transition-colors ${
                     isActive
-                      ? 'text-[#F5F0E8] font-medium'
-                      : 'text-[#B8B1A6] hover:text-[#F5F0E8]'
+                      ? 'text-[#F3F6FB] font-medium'
+                      : 'text-[#A9B7CF] hover:text-[#F3F6FB]'
                   }`
                 }
               >
@@ -66,7 +66,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                     {isActive && (
                       <span
                         aria-hidden="true"
-                        className="absolute bottom-[-2px] left-0 right-0 h-[1px] bg-[#C8A97E]"
+                        className="absolute bottom-[-2px] left-0 right-0 h-[1px] bg-[#E2B96F]"
                       />
                     )}
                   </>
@@ -79,7 +79,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           <div className="flex items-center gap-3 shrink-0">
             <Link
               to="/request-quote"
-              className="hidden sm:inline-flex items-center justify-center rounded-md bg-[#C8A97E] px-4 py-2 text-[13px] font-medium text-[#0B0B0D] transition-colors hover:bg-[#D9BE97] whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex items-center justify-center rounded-md bg-[#E2B96F] px-4 py-2 text-[13px] font-medium text-[#070B14] transition-colors hover:bg-[#F0D194] whitespace-nowrap shrink-0"
             >
               Start a Project
             </Link>
@@ -90,7 +90,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-nav-menu"
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-md border border-[#26262B] bg-[#151518] text-[#F5F0E8] hover:border-[#C8A97E]/60 transition-colors"
+              className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-md border border-[#1F2D4A] bg-[#101728] text-[#F3F6FB] hover:border-[#E2B96F]/60 transition-colors"
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
@@ -102,7 +102,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           <nav
             id="mobile-nav-menu"
             aria-label="Mobile navigation"
-            className="lg:hidden border-t border-[#26262B] bg-[#111114] px-5 py-4"
+            className="lg:hidden border-t border-[#1F2D4A] bg-[#0C1220] px-5 py-4"
           >
             <div className="grid grid-cols-2 gap-1.5">
               {NAV_LINKS.map((link) => (
@@ -113,8 +113,8 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                   className={({ isActive }) =>
                     `flex items-center min-h-[44px] rounded-md px-3 text-sm transition-colors ${
                       isActive
-                        ? 'bg-[#1C1C20] text-[#C8A97E] font-medium'
-                        : 'text-[#B8B1A6] hover:bg-[#18181C] hover:text-[#F5F0E8]'
+                        ? 'bg-[#162036] text-[#E2B96F] font-medium'
+                        : 'text-[#A9B7CF] hover:bg-[#131C30] hover:text-[#F3F6FB]'
                     }`
                   }
                 >
@@ -122,10 +122,10 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 </NavLink>
               ))}
             </div>
-            <div className="mt-3 pt-3 border-t border-[#26262B]">
+            <div className="mt-3 pt-3 border-t border-[#1F2D4A]">
               <Link
                 to="/request-quote"
-                className="flex w-full min-h-[44px] items-center justify-center rounded-md bg-[#C8A97E] px-4 text-sm font-medium text-[#0B0B0D] hover:bg-[#D9BE97] transition-colors"
+                className="flex w-full min-h-[44px] items-center justify-center rounded-md bg-[#E2B96F] px-4 text-sm font-medium text-[#070B14] hover:bg-[#F0D194] transition-colors"
               >
                 Start a Project
               </Link>
@@ -138,21 +138,21 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       <main className="flex-1">{children}</main>
 
       {/* Editorial Footer */}
-      <footer className="border-t border-[#26262B] bg-[#0B0B0D]">
+      <footer className="border-t border-[#1F2D4A] bg-[#070B14]">
         <div className="mx-auto max-w-[1320px] px-5 sm:px-8 py-16">
           <div className="grid grid-cols-1 gap-12 md:grid-cols-12">
             {/* Brand column */}
             <div className="md:col-span-5 space-y-4">
               <Link
                 to="/"
-                className="inline-block font-editorial text-3xl font-semibold tracking-[0.22em] text-[#F5F0E8]"
+                className="inline-block font-editorial text-3xl font-semibold tracking-[0.22em] text-[#F3F6FB]"
               >
                 {siteSettings.brandName}
               </Link>
-              <p className="text-xs tracking-[0.18em] uppercase text-[#C8A97E]">
+              <p className="text-xs tracking-[0.18em] uppercase text-[#E2B96F]">
                 {siteSettings.tagline}
               </p>
-              <p className="max-w-sm text-sm leading-relaxed text-[#B8B1A6]">
+              <p className="max-w-sm text-sm leading-relaxed text-[#A9B7CF]">
                 A web development studio building refined, responsive websites and custom digital
                 experiences tailored to growing businesses and independent brands.
               </p>
@@ -160,13 +160,13 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
             {/* Navigation */}
             <div className="md:col-span-2 space-y-3">
-              <p className="text-xs font-medium tracking-[0.12em] uppercase text-[#F5F0E8]">
+              <p className="text-xs font-medium tracking-[0.12em] uppercase text-[#F3F6FB]">
                 Pages
               </p>
-              <ul className="space-y-2.5 text-sm text-[#B8B1A6]">
+              <ul className="space-y-2.5 text-sm text-[#A9B7CF]">
                 {NAV_LINKS.map((link) => (
                   <li key={link.to}>
-                    <Link to={link.to} className="hover:text-[#C8A97E] transition-colors">
+                    <Link to={link.to} className="hover:text-[#E2B96F] transition-colors">
                       {link.label}
                     </Link>
                   </li>
@@ -176,27 +176,27 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
             {/* Services */}
             <div className="md:col-span-2 space-y-3">
-              <p className="text-xs font-medium tracking-[0.12em] uppercase text-[#F5F0E8]">
+              <p className="text-xs font-medium tracking-[0.12em] uppercase text-[#F3F6FB]">
                 Capabilities
               </p>
-              <ul className="space-y-2.5 text-sm text-[#B8B1A6]">
+              <ul className="space-y-2.5 text-sm text-[#A9B7CF]">
                 <li>
-                  <Link to="/services#business-websites" className="hover:text-[#C8A97E] transition-colors">
+                  <Link to="/services#business-websites" className="hover:text-[#E2B96F] transition-colors">
                     Business Websites
                   </Link>
                 </li>
                 <li>
-                  <Link to="/services#restaurant-websites" className="hover:text-[#C8A97E] transition-colors">
+                  <Link to="/services#restaurant-websites" className="hover:text-[#E2B96F] transition-colors">
                     Restaurant Websites
                   </Link>
                 </li>
                 <li>
-                  <Link to="/services#ecommerce-websites" className="hover:text-[#C8A97E] transition-colors">
+                  <Link to="/services#ecommerce-websites" className="hover:text-[#E2B96F] transition-colors">
                     E-commerce
                   </Link>
                 </li>
                 <li>
-                  <Link to="/services#custom-web-applications" className="hover:text-[#C8A97E] transition-colors">
+                  <Link to="/services#custom-web-applications" className="hover:text-[#E2B96F] transition-colors">
                     Custom Web Apps
                   </Link>
                 </li>
@@ -205,21 +205,21 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
             {/* Direct contact */}
             <div className="md:col-span-3 space-y-3">
-              <p className="text-xs font-medium tracking-[0.12em] uppercase text-[#F5F0E8]">
+              <p className="text-xs font-medium tracking-[0.12em] uppercase text-[#F3F6FB]">
                 Enquiries
               </p>
-              <ul className="space-y-3 text-sm text-[#B8B1A6]">
+              <ul className="space-y-3 text-sm text-[#A9B7CF]">
                 <li className="flex items-center gap-2.5">
-                  <Mail className="h-4 w-4 text-[#C8A97E] shrink-0" aria-hidden="true" />
+                  <Mail className="h-4 w-4 text-[#E2B96F] shrink-0" aria-hidden="true" />
                   <a
                     href={`mailto:${siteSettings.contactEmail}`}
-                    className="hover:text-[#F5F0E8] transition-colors truncate"
+                    className="hover:text-[#F3F6FB] transition-colors truncate"
                   >
                     {siteSettings.contactEmail}
                   </a>
                 </li>
                 <li className="flex items-center gap-2.5">
-                  <MapPin className="h-4 w-4 text-[#C8A97E] shrink-0" aria-hidden="true" />
+                  <MapPin className="h-4 w-4 text-[#E2B96F] shrink-0" aria-hidden="true" />
                   <span>{siteSettings.location}</span>
                 </li>
                 {waHref && (
@@ -228,7 +228,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                       href={waHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-[#C8A97E] hover:text-[#D9BE97] transition-colors"
+                      className="inline-flex items-center gap-2 text-[#E2B96F] hover:text-[#F0D194] transition-colors"
                     >
                       <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>Message on WhatsApp</span>
@@ -240,7 +240,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               <div className="pt-2">
                 <Link
                   to="/request-quote"
-                  className="inline-flex items-center gap-2 border-b border-[#C8A97E] pb-1 text-sm text-[#F5F0E8] hover:text-[#C8A97E] transition-colors"
+                  className="inline-flex items-center gap-2 border-b border-[#E2B96F] pb-1 text-sm text-[#F3F6FB] hover:text-[#E2B96F] transition-colors"
                 >
                   <span>Request a Quote</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -249,7 +249,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             </div>
           </div>
 
-          <div className="mt-14 flex flex-col gap-3 border-t border-[#26262B] pt-6 sm:flex-row sm:items-center sm:justify-between text-xs text-[#8A8378]">
+          <div className="mt-14 flex flex-col gap-3 border-t border-[#1F2D4A] pt-6 sm:flex-row sm:items-center sm:justify-between text-xs text-[#7687A6]">
             <p>© {new Date().getFullYear()} NEXORA. All rights reserved.</p>
             <p>Portfolio concepts labelled as demo projects</p>
           </div>

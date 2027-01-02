@@ -1,303 +1,385 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight, Pause, Play } from 'lucide-react';
 import { ASSETS } from '../data/seedData';
 
-type StageMode = 'showcase' | 'side' | 'layers';
+type CubeFace = 'studio' | 'dining' | 'estates' | 'audio';
 
-const STAGE_PRESETS: Record<
-  StageMode,
-  { rotX: number; rotY: number; scale: number; spread: number }
-> = {
-  showcase: { rotX: 9, rotY: -15, scale: 1, spread: 1 },
-  side: { rotX: 7, rotY: 18, scale: 0.98, spread: 1.15 },
-  layers: { rotX: 15, rotY: -24, scale: 0.9, spread: 1.85 },
-};
+const FACE_CONFIG: {
+  id: CubeFace;
+  label: string;
+  tag: string;
+  title: string;
+  image: string;
+  href: string;
+  rotY: number;
+  rotX: number;
+}[] = [
+  {
+    id: 'studio',
+    label: 'Studio',
+    tag: 'Flagship',
+    title: 'NEXORA Studio',
+    image: ASSETS.heroStudio,
+    href: '/work',
+    rotY: 0,
+    rotX: -10,
+  },
+  {
+    id: 'dining',
+    label: 'Dining',
+    tag: 'Hospitality',
+    title: 'Velour Dining',
+    image: ASSETS.restaurantLuxury,
+    href: '/templates/velour-dining/preview',
+    rotY: -90,
+    rotX: -10,
+  },
+  {
+    id: 'estates',
+    label: 'Estates',
+    tag: 'Real Estate',
+    title: 'Keller Estates',
+    image: ASSETS.realEstateVilla,
+    href: '/templates/keller-estates/preview',
+    rotY: -180,
+    rotX: -10,
+  },
+  {
+    id: 'audio',
+    label: 'Audio',
+    tag: 'Commerce',
+    title: 'Krono Audio',
+    image: ASSETS.audioHeadphones,
+    href: '/templates/krono-audio/preview',
+    rotY: 90,
+    rotX: -10,
+  },
+];
 
 /**
- * Ultra-lightweight, zero-WebGL, GPU-composited 3D architectural hero stage.
- * Renders unmistakably layered 3D depth on frame 1 at 60fps on mobile and desktop
- * with zero Three.js bundle overhead and zero React re-renders during drag/tilt.
+ * Multi-face, zero-WebGL, GPU-composited 3D Showcase Cube with orbiting depth faces.
+ * Renders immediately on frame 1 at 60fps on Android phones & desktop with zero lag.
  */
 export const Hero3DStage: React.FC = () => {
-  const [mode, setMode] = useState<StageMode>('showcase');
-  const stageRef = useRef<HTMLDivElement>(null);
-  const dragRef = useRef({ active: false, startX: 0, startY: 0, offsetX: 0, offsetY: 0 });
+  const [activeFace, setActiveFace] = useState<CubeFace>('studio');
+  const [autoSpin, setAutoSpin] = useState(true);
+  const [cubeHalf, setCubeHalf] = useState(120);
+  const cubeRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef({ active: false, startX: 0, startY: 0, baseRotY: -18, baseRotX: -10 });
   const rafRef = useRef<number>(0);
 
-  const preset = STAGE_PRESETS[mode];
+  // Match cube depth cleanly to viewport width (mobile vs desktop)
+  useEffect(() => {
+    const updateSize = () => {
+      const w = window.innerWidth;
+      if (w < 420) setCubeHalf(96);
+      else if (w < 640) setCubeHalf(112);
+      else if (w < 1024) setCubeHalf(130);
+      else setCubeHalf(142);
+    };
+    updateSize();
+    window.addEventListener('resize', updateSize);
+    return () => window.removeEventListener('resize', updateSize);
+  }, []);
 
-  const applyTransform = (extraX = 0, extraY = 0, immediate = false) => {
-    const el = stageRef.current;
-    if (!el) return;
-    const rx = Math.max(-22, Math.min(24, preset.rotX + extraX));
-    const ry = Math.max(-36, Math.min(36, preset.rotY + extraY));
-    el.style.transition = immediate
-      ? 'transform 90ms cubic-bezier(0.22, 1, 0.36, 1)'
-      : 'transform 680ms cubic-bezier(0.16, 1, 0.3, 1)';
-    el.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(${preset.scale})`;
+  const faceSize = cubeHalf * 2;
+  const currentConfig = FACE_CONFIG.find((f) => f.id === activeFace) ?? FACE_CONFIG[0];
+
+  const handleSelectFace = (faceId: CubeFace) => {
+    setAutoSpin(false);
+    setActiveFace(faceId);
+    const next = FACE_CONFIG.find((f) => f.id === faceId);
+    if (next && cubeRef.current) {
+      dragRef.current.baseRotY = next.rotY;
+      dragRef.current.baseRotX = next.rotX;
+      cubeRef.current.style.transition = 'transform 760ms cubic-bezier(0.16, 1, 0.3, 1)';
+      cubeRef.current.style.transform = `rotateX(${next.rotX}deg) rotateY(${next.rotY}deg)`;
+    }
   };
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    dragRef.current.active = true;
-    dragRef.current.startX = e.clientX;
-    dragRef.current.startY = e.clientY;
-    dragRef.current.offsetX = 0;
-    dragRef.current.offsetY = 0;
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    cancelAnimationFrame(rafRef.current);
-    const cx = e.clientX;
-    const cy = e.clientY;
-    rafRef.current = requestAnimationFrame(() => {
-      if (dragRef.current.active) {
-        const dx = cx - dragRef.current.startX;
-        const dy = cy - dragRef.current.startY;
-        dragRef.current.offsetY = dx * 0.14;
-        dragRef.current.offsetX = -dy * 0.1;
-        applyTransform(dragRef.current.offsetX, dragRef.current.offsetY, true);
-      } else if (e.pointerType === 'mouse') {
-        const px = (cx - rect.left) / Math.max(rect.width, 1) - 0.5;
-        const py = (cy - rect.top) / Math.max(rect.height, 1) - 0.5;
-        applyTransform(-py * 8, px * 11, true);
+  const handleToggleSpin = () => {
+    setAutoSpin((prev) => {
+      const next = !prev;
+      if (!next && cubeRef.current) {
+        cubeRef.current.style.transition = 'transform 700ms cubic-bezier(0.16, 1, 0.3, 1)';
+        cubeRef.current.style.transform = `rotateX(${currentConfig.rotX}deg) rotateY(${currentConfig.rotY}deg)`;
       }
+      return next;
     });
   };
 
-  const handlePointerUp = () => {
-    dragRef.current.active = false;
-    cancelAnimationFrame(rafRef.current);
-    applyTransform(0, 0, false);
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    setAutoSpin(false);
+    dragRef.current.active = true;
+    dragRef.current.startX = e.clientX;
+    dragRef.current.startY = e.clientY;
+    if (cubeRef.current) {
+      cubeRef.current.style.transition = 'none';
+    }
   };
 
-  const zBack = Math.round(-48 * preset.spread);
-  const zMidRing = Math.round(-22 * preset.spread);
-  const zCardA = Math.round(52 * preset.spread);
-  const zCardB = Math.round(68 * preset.spread);
-  const zCrest = Math.round(38 * preset.spread);
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragRef.current.active || !cubeRef.current) return;
+    const dx = e.clientX - dragRef.current.startX;
+    const dy = e.clientY - dragRef.current.startY;
+    cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      if (!cubeRef.current) return;
+      const ry = dragRef.current.baseRotY + dx * 0.45;
+      const rx = Math.max(-42, Math.min(28, dragRef.current.baseRotX - dy * 0.3));
+      cubeRef.current.style.transform = `rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`;
+    });
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragRef.current.active) return;
+    const dx = e.clientX - dragRef.current.startX;
+    const dy = e.clientY - dragRef.current.startY;
+    dragRef.current.baseRotY += dx * 0.45;
+    dragRef.current.baseRotX = Math.max(-42, Math.min(28, dragRef.current.baseRotX - dy * 0.3));
+    dragRef.current.active = false;
+  };
 
   return (
     <div className="relative w-full select-none">
-      {/* 3D Perspective Viewport */}
+      {/* 3D Midnight Sapphire Perspective Chamber */}
       <div
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
         onPointerLeave={handlePointerUp}
-        className="relative flex min-h-[370px] sm:min-h-[450px] lg:min-h-[520px] w-full items-center justify-center overflow-hidden rounded-2xl border border-[#26262B] bg-[#0B0B0D] px-4 py-12 sm:px-10 cursor-grab active:cursor-grabbing touch-pan-y"
-        style={{ perspective: '1250px' }}
+        className="relative flex min-h-[360px] sm:min-h-[450px] lg:min-h-[520px] w-full items-center justify-center overflow-hidden rounded-2xl border border-[#1F2D4A] bg-[#070B14] px-4 py-10 cursor-grab active:cursor-grabbing touch-pan-y"
+        style={{ perspective: '1200px' }}
       >
-        {/* Subtle Static Architectural Floor Perspective Grid */}
+        {/* Architectural 3D Floor Grid */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-[-20%] bottom-[-18%] h-[58%]"
+          className="pointer-events-none absolute inset-x-[-24%] bottom-[-22%] h-[60%]"
           style={{
             backgroundImage:
-              'linear-gradient(to right, rgba(200,169,126,0.13) 1px, transparent 1px), linear-gradient(to bottom, rgba(200,169,126,0.13) 1px, transparent 1px)',
-            backgroundSize: '42px 42px',
-            transform: 'perspective(500px) rotateX(66deg)',
-            maskImage: 'radial-gradient(ellipse 68% 72% at 50% 42%, black 25%, transparent 78%)',
+              'linear-gradient(to right, rgba(226,185,111,0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(78,124,214,0.16) 1px, transparent 1px)',
+            backgroundSize: '38px 38px',
+            transform: 'perspective(460px) rotateX(68deg)',
+            maskImage: 'radial-gradient(ellipse 68% 72% at 50% 42%, black 22%, transparent 78%)',
             WebkitMaskImage:
-              'radial-gradient(ellipse 68% 72% at 50% 42%, black 25%, transparent 78%)',
+              'radial-gradient(ellipse 68% 72% at 50% 42%, black 22%, transparent 78%)',
           }}
         />
 
-        {/* Ambient Studio Warm Spotlight */}
+        {/* Subtle Sapphire & Champagne Ambient Glow */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              'radial-gradient(ellipse 62% 52% at 50% 44%, rgba(200,169,126,0.16) 0%, rgba(11,11,13,0) 70%)',
+              'radial-gradient(ellipse 56% 48% at 50% 45%, rgba(44, 86, 168, 0.28) 0%, rgba(226, 185, 111, 0.08) 42%, rgba(7, 11, 20, 0) 72%)',
           }}
         />
 
-        {/* Floating 3D Architectural Assembly */}
+        {/* Floating Orbiting Mini 3D Face — Top-Left */}
         <div
-          ref={stageRef}
-          className="relative w-full max-w-[490px] aspect-[16/10]"
+          aria-hidden="true"
+          className="nexora-float-a pointer-events-none hidden sm:block absolute left-5 top-8 w-[142px] overflow-hidden rounded-xl border border-[#E2B96F]/45 bg-[#0C1220] p-1.5"
           style={{
-            transformStyle: 'preserve-3d',
-            transform: `rotateX(${preset.rotX}deg) rotateY(${preset.rotY}deg) scale(${preset.scale})`,
-            transition: 'transform 680ms cubic-bezier(0.16, 1, 0.3, 1)',
+            transform: 'perspective(700px) rotateY(22deg) rotateX(8deg)',
+            boxShadow: '0 22px 44px -12px rgba(0,0,0,0.88)',
           }}
         >
-          {/* Layer 1: Extruded Back Obsidian Slab (Depth Thickness) */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 rounded-2xl border border-[#C8A97E]/35 bg-gradient-to-br from-[#1C1A17] via-[#121215] to-[#0A0A0C]"
-            style={{
-              transform: `translateZ(${zBack}px) translate(14px, 14px)`,
-              transition: 'transform 680ms cubic-bezier(0.16, 1, 0.3, 1)',
-              boxShadow: '0 45px 90px -20px rgba(0,0,0,0.92)',
-            }}
-          />
-
-          {/* Layer 2: Precision Champagne-Gold Depth Ring Frame */}
-          <div
-            aria-hidden="true"
-            className="absolute -inset-4 rounded-[22px] border border-[#C8A97E]/30"
-            style={{
-              transform: `translateZ(${zMidRing}px)`,
-              transition: 'transform 680ms cubic-bezier(0.16, 1, 0.3, 1)',
-            }}
-          >
-            <div className="absolute -top-1.5 left-10 h-3 w-12 rounded-full border border-[#C8A97E]/55 bg-[#0B0B0D]" />
-            <div className="absolute -bottom-1.5 right-10 h-3 w-12 rounded-full border border-[#C8A97E]/55 bg-[#0B0B0D]" />
+          <div className="aspect-[16/10] w-full overflow-hidden rounded-lg bg-[#162036]">
+            <img
+              src={ASSETS.fashionBoutique}
+              alt=""
+              referrerPolicy="no-referrer"
+              decoding="async"
+              className="h-full w-full object-cover"
+            />
           </div>
+          <div className="mt-1 px-1 pb-0.5">
+            <p className="text-[9px] uppercase tracking-[0.14em] text-[#E2B96F]">Fashion</p>
+            <p className="font-editorial text-sm font-medium text-[#F3F6FB] truncate">
+              Atelier Soren
+            </p>
+          </div>
+        </div>
 
-          {/* Layer 3: Primary Beveled Obsidian & Gold Studio Display (Center Z = 0) */}
-          <div
-            className="relative h-full w-full overflow-hidden rounded-2xl border border-[#C8A97E]/55 bg-[#121215] p-2 sm:p-2.5"
-            style={{
-              transform: 'translateZ(0px)',
-              boxShadow:
-                '0 32px 70px -18px rgba(0,0,0,0.9), inset 0 1px 0 rgba(245,240,232,0.18)',
-            }}
-          >
-            {/* Minimal Studio Window Top Chrome */}
-            <div className="mb-1.5 flex items-center justify-between px-2 py-1 text-[10px] text-[#8A8378]">
-              <div className="flex items-center gap-1.5" aria-hidden="true">
-                <span className="h-2 w-2 rounded-full bg-[#C8A97E]/65" />
-                <span className="h-2 w-2 rounded-full bg-[#3A3A42]" />
-                <span className="h-2 w-2 rounded-full bg-[#3A3A42]" />
-              </div>
-              <span className="font-mono tracking-wider text-[#B8B1A6]">nexora.studio</span>
-              <span className="uppercase tracking-[0.14em] text-[#C8A97E]">3D Preview</span>
-            </div>
+        {/* Floating Orbiting Mini 3D Face — Bottom-Right */}
+        <div
+          aria-hidden="true"
+          className="nexora-float-b pointer-events-none hidden sm:block absolute right-5 bottom-8 w-[148px] overflow-hidden rounded-xl border border-[#4E7CD6]/45 bg-[#0C1220] p-1.5"
+          style={{
+            transform: 'perspective(700px) rotateY(-22deg) rotateX(8deg)',
+            boxShadow: '0 24px 48px -12px rgba(0,0,0,0.9)',
+          }}
+        >
+          <div className="aspect-[16/10] w-full overflow-hidden rounded-lg bg-[#162036]">
+            <img
+              src={ASSETS.gymStudio}
+              alt=""
+              referrerPolicy="no-referrer"
+              decoding="async"
+              className="h-full w-full object-cover"
+            />
+          </div>
+          <div className="mt-1 px-1 pb-0.5">
+            <p className="text-[9px] uppercase tracking-[0.14em] text-[#E2B96F]">Fitness</p>
+            <p className="font-editorial text-sm font-medium text-[#F3F6FB] truncate">
+              Ironhaus Studio
+            </p>
+          </div>
+        </div>
 
-            {/* Studio Hero Display Image */}
-            <div className="relative h-[calc(100%-26px)] w-full overflow-hidden rounded-xl bg-[#0D0D10]">
-              <img
-                src={ASSETS.heroStudio}
-                alt="NEXORA luxury website showcase displayed inside a dark architectural studio"
-                referrerPolicy="no-referrer"
-                fetchPriority="high"
-                decoding="async"
-                className="h-full w-full object-cover"
-                draggable={false}
-              />
-              {/* Glass diagonal specular reflection */}
+        {/* True 6-Face 3D Rotating Architectural Cube */}
+        <div
+          ref={cubeRef}
+          className={`relative ${autoSpin ? 'nexora-cube-spin' : ''}`}
+          style={{
+            width: `${faceSize}px`,
+            height: `${faceSize}px`,
+            transformStyle: 'preserve-3d',
+            transform: autoSpin
+              ? undefined
+              : `rotateX(${currentConfig.rotX}deg) rotateY(${currentConfig.rotY}deg)`,
+          }}
+        >
+          {/* 4 Showcase Side Faces (Front, Right, Back, Left) */}
+          {FACE_CONFIG.map((face, idx) => {
+            const angle = idx * 90;
+            return (
               <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0"
+                key={face.id}
+                className="absolute inset-0 overflow-hidden rounded-2xl border border-[#E2B96F]/55 bg-[#0C1220] p-2"
                 style={{
-                  background:
-                    'linear-gradient(125deg, rgba(245,240,232,0.14) 0%, rgba(245,240,232,0.03) 34%, transparent 56%, rgba(0,0,0,0.38) 100%)',
+                  transform: `rotateY(${angle}deg) translateZ(${cubeHalf}px)`,
+                  backfaceVisibility: 'hidden',
+                  boxShadow:
+                    'inset 0 1px 0 rgba(243,246,251,0.22), 0 0 38px rgba(7,11,20,0.85)',
                 }}
-              />
-            </div>
-          </div>
+              >
+                <div className="relative h-full w-full overflow-hidden rounded-xl bg-[#0A101D]">
+                  <img
+                    src={face.image}
+                    alt={`${face.title} — ${face.tag} concept face`}
+                    referrerPolicy="no-referrer"
+                    fetchPriority={idx === 0 ? 'high' : 'auto'}
+                    decoding="async"
+                    className="h-full w-full object-cover"
+                    draggable={false}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#070B14]/92 via-[#070B14]/25 to-transparent" />
+                  {/* Gloss diagonal glass highlight */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0"
+                    style={{
+                      background:
+                        'linear-gradient(128deg, rgba(243,246,251,0.16) 0%, transparent 45%)',
+                    }}
+                  />
+                  <div className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-[10px] uppercase tracking-[0.16em] text-[#E2B96F]">
+                        {face.tag}
+                      </p>
+                      <p className="font-editorial text-xl sm:text-2xl font-medium leading-tight text-[#F3F6FB] truncate">
+                        {face.title}
+                      </p>
+                    </div>
+                    <span className="font-mono text-[10px] tabular-nums text-[#A9B7CF]">
+                      0{idx + 1}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
 
-          {/* Layer 4: Floating 3D Card — Top-Left (Velour Dining) */}
+          {/* Top Face — Sculpted Midnight & Gold NEXORA Crest */}
           <div
-            className="nexora-float-a absolute -left-3 -top-7 sm:-left-11 sm:-top-9 w-[142px] sm:w-[178px] overflow-hidden rounded-xl border border-[#C8A97E]/50 bg-[#141418] p-1.5 sm:p-2"
-            style={{
-              transform: `translateZ(${zCardA}px)`,
-              transition: 'transform 680ms cubic-bezier(0.16, 1, 0.3, 1)',
-              boxShadow: '0 26px 48px -12px rgba(0,0,0,0.88)',
-            }}
-          >
-            <div className="aspect-[16/10] w-full overflow-hidden rounded-lg bg-[#1B1B20]">
-              <img
-                src={ASSETS.restaurantLuxury}
-                alt="Velour Dining luxury restaurant website concept"
-                referrerPolicy="no-referrer"
-                decoding="async"
-                className="h-full w-full object-cover"
-                draggable={false}
-              />
-            </div>
-            <div className="mt-1.5 px-1 pb-0.5">
-              <p className="text-[9px] uppercase tracking-[0.16em] text-[#C8A97E]">Hospitality</p>
-              <p className="font-editorial text-sm sm:text-base font-medium leading-tight text-[#F5F0E8] truncate">
-                Velour Dining
-              </p>
-            </div>
-          </div>
-
-          {/* Layer 5: Floating 3D Card — Bottom-Right (Keller Estates) */}
-          <div
-            className="nexora-float-b absolute -right-3 -bottom-8 sm:-right-12 sm:-bottom-10 w-[148px] sm:w-[186px] overflow-hidden rounded-xl border border-[#F5F0E8]/25 bg-[#141418] p-1.5 sm:p-2"
-            style={{
-              transform: `translateZ(${zCardB}px)`,
-              transition: 'transform 680ms cubic-bezier(0.16, 1, 0.3, 1)',
-              boxShadow: '0 28px 52px -12px rgba(0,0,0,0.92)',
-            }}
-          >
-            <div className="aspect-[16/10] w-full overflow-hidden rounded-lg bg-[#1B1B20]">
-              <img
-                src={ASSETS.realEstateVilla}
-                alt="Keller Estates architectural property website concept"
-                referrerPolicy="no-referrer"
-                decoding="async"
-                className="h-full w-full object-cover"
-                draggable={false}
-              />
-            </div>
-            <div className="mt-1.5 px-1 pb-0.5">
-              <p className="text-[9px] uppercase tracking-[0.16em] text-[#C8A97E]">Architecture</p>
-              <p className="font-editorial text-sm sm:text-base font-medium leading-tight text-[#F5F0E8] truncate">
-                Keller Estates
-              </p>
-            </div>
-          </div>
-
-          {/* Layer 6: Floating 3D Monogram Crest — Top-Right */}
-          <div
-            className="hidden sm:flex absolute -right-6 -top-7 h-14 w-14 flex-col items-center justify-center rounded-xl border border-[#C8A97E]/65 bg-gradient-to-br from-[#231F19] to-[#111114]"
-            style={{
-              transform: `translateZ(${zCrest}px)`,
-              transition: 'transform 680ms cubic-bezier(0.16, 1, 0.3, 1)',
-              boxShadow: '0 18px 34px -8px rgba(0,0,0,0.85)',
-            }}
             aria-hidden="true"
+            className="absolute inset-0 flex flex-col items-center justify-center rounded-2xl border border-[#E2B96F]/60 bg-gradient-to-br from-[#16233E] via-[#0C1220] to-[#070B14]"
+            style={{
+              transform: `rotateX(90deg) translateZ(${cubeHalf}px)`,
+              backfaceVisibility: 'hidden',
+            }}
           >
-            <span className="font-editorial text-2xl font-medium leading-none text-[#C8A97E]">
+            <span className="font-editorial text-5xl sm:text-6xl font-semibold tracking-[0.12em] text-[#E2B96F]">
               N
             </span>
+            <span className="mt-1 text-[10px] uppercase tracking-[0.26em] text-[#A9B7CF]">
+              NEXORA
+            </span>
           </div>
+
+          {/* Bottom Face — Reflective Architectural Pedestal Base */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 rounded-2xl border border-[#E2B96F]/40 bg-[#0A101D]"
+            style={{
+              transform: `rotateX(-90deg) translateZ(${cubeHalf}px)`,
+              backfaceVisibility: 'hidden',
+              boxShadow: '0 0 80px 18px rgba(226,185,111,0.14)',
+            }}
+          />
         </div>
       </div>
 
-      {/* Clean Interactive View Switcher Below Stage (Zero Viewport Occlusion) */}
+      {/* Interactive 3D Face Controls Below Cube (Zero Viewport Occlusion) */}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 px-1">
         <div
           role="tablist"
-          aria-label="3D stage view modes"
-          className="inline-flex items-center gap-1 rounded-lg border border-[#26262B] bg-[#111114] p-1"
+          aria-label="3D cube faces"
+          className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-[#1F2D4A] bg-[#0C1220] p-1"
         >
-          {(
-            [
-              { id: 'showcase', label: 'Showcase' },
-              { id: 'side', label: 'Side Angle' },
-              { id: 'layers', label: '3D Layers' },
-            ] as const
-          ).map((item) => {
-            const active = mode === item.id;
+          {FACE_CONFIG.map((face) => {
+            const selected = !autoSpin && activeFace === face.id;
             return (
               <button
-                key={item.id}
+                key={face.id}
                 type="button"
                 role="tab"
-                aria-selected={active}
-                onClick={() => setMode(item.id)}
-                className={`min-h-[36px] rounded-md px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
-                  active
-                    ? 'bg-[#C8A97E] text-[#0B0B0D]'
-                    : 'text-[#B8B1A6] hover:text-[#F5F0E8]'
+                aria-selected={selected}
+                onClick={() => handleSelectFace(face.id)}
+                className={`min-h-[36px] rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                  selected
+                    ? 'bg-[#E2B96F] text-[#070B14]'
+                    : 'text-[#A9B7CF] hover:text-[#F3F6FB]'
                 }`}
               >
-                {item.label}
+                {face.label}
               </button>
             );
           })}
         </div>
 
-        <span className="text-xs text-[#8A8378] whitespace-nowrap">
-          Drag or hover to rotate
-        </span>
+        <div className="flex items-center gap-2">
+          <Link
+            to={currentConfig.href}
+            className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-[#E2B96F]/45 bg-[#101728] px-3.5 py-1.5 text-xs font-medium text-[#E2B96F] hover:bg-[#E2B96F] hover:text-[#070B14] transition-colors whitespace-nowrap"
+          >
+            <span>Open {currentConfig.label}</span>
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+
+          <button
+            type="button"
+            onClick={handleToggleSpin}
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#1F2D4A] bg-[#0C1220] px-3.5 py-1.5 text-xs font-medium text-[#F3F6FB] hover:border-[#E2B96F]/60 hover:text-[#E2B96F] transition-colors whitespace-nowrap"
+          >
+            {autoSpin ? (
+              <>
+                <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Pause</span>
+              </>
+            ) : (
+              <>
+                <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Spin</span>
+              </>
+            )}
+          </button>
+        </div>
       </div>
     </div>
   );
