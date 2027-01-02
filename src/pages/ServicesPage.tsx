@@ -3,96 +3,114 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 import { PageSEO } from '../components/PageSEO';
 import { Reveal } from '../components/Reveal';
-import { SERVICES_DATA } from '../data/servicesData';
+import { ServiceVisual3D } from '../components/ServiceVisual3D';
+import { useStore } from '../context/StoreContext';
 
 export const ServicesPage: React.FC = () => {
+  const { services } = useStore();
+  const activeServices = services.filter((s) => s.isActive);
+
   return (
-    <>
+    <div className="mx-auto max-w-[1320px] px-5 sm:px-8 py-14 sm:py-20 space-y-20">
       <PageSEO
-        title="Services — Web Design, E-commerce & Custom Web Apps"
-        description="Explore NEXORA services including business websites, restaurant sites, e-commerce stores, portfolios, landing pages, redesigns, and custom web applications."
+        title="Services — Digital Product, Web, Mobile & AI Engineering"
+        description="Explore NEXORA's 10 specialized digital capabilities: websites, e-commerce, custom web apps, Android & iOS apps, AI automation, chatbots, software, UI/UX, and optimization."
       />
 
-      {/* Page Header */}
-      <section className="border-b border-[#1F2D4A] bg-[#070B14] py-16 lg:py-24">
-        <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
-          <p className="text-xs font-medium tracking-[0.22em] uppercase text-[#E2B96F]">
-            Capabilities & Scope
+      {/* Header */}
+      <Reveal>
+        <div className="max-w-3xl space-y-5">
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#22D3EE]">
+            Studio Services
           </p>
-          <h1
-            className="mt-4 max-w-3xl font-editorial font-medium leading-[1.06] text-[#F3F6FB]"
-            style={{ fontSize: 'clamp(2.5rem, 4.8vw, 4.25rem)' }}
-          >
-            Digital Craft Structured Around Your Business Goals
+          <h1 className="font-display text-4xl sm:text-5xl lg:text-[54px] font-semibold leading-[1.08] tracking-[-0.025em] text-[#F4F7FF]">
+            Engineering capabilities across{' '}
+            <span className="nx-gradient-text">web, mobile, and AI systems.</span>
           </h1>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#A9B7CF]">
-            From focused single-page launches to full custom web applications, each engagement is
-            designed for visual authority, mobile responsiveness, and dependable performance.
+          <p className="text-base sm:text-lg leading-relaxed text-[#9FB0CC]">
+            Every service is delivered with responsive architecture, security-first coding, and
+            clear scoping tailored to your operational goals.
           </p>
         </div>
-      </section>
+      </Reveal>
 
-      {/* Quick Jump Index */}
-      <section className="border-b border-[#1F2D4A] bg-[#0C1220]">
-        <div className="mx-auto max-w-[1320px] px-5 sm:px-8 py-5 overflow-x-auto">
-          <nav aria-label="Service quick links" className="flex items-center gap-6 text-xs text-[#A9B7CF]">
-            {SERVICES_DATA.map((service) => (
-              <a
-                key={service.id}
-                href={`#${service.id}`}
-                className="whitespace-nowrap shrink-0 hover:text-[#E2B96F] transition-colors"
-              >
-                <span className="font-mono text-[#E2B96F] mr-1.5">{service.index}</span>
-                {service.title}
-              </a>
-            ))}
-          </nav>
-        </div>
-      </section>
+      {/* Quick Anchor Index */}
+      <nav
+        aria-label="Service index"
+        className="flex flex-wrap gap-2.5 border-y border-[#1E2A4A] py-5"
+      >
+        {activeServices.map((s) => (
+          <a
+            key={s.id}
+            href={`#${s.id}`}
+            className="inline-flex items-center gap-2 rounded-lg border border-[#1E2A4A] bg-[#0B1022] px-3.5 py-2 text-xs text-[#9FB0CC] hover:border-[#8B5CF6] hover:text-[#F4F7FF] transition-colors"
+          >
+            <span className="font-mono tabular-nums text-[#22D3EE]">{s.index}</span>
+            <span>{s.title}</span>
+          </a>
+        ))}
+      </nav>
 
-      {/* Detailed Service Cards & Sections */}
-      <section className="bg-[#070B14] py-16 lg:py-24">
-        <div className="mx-auto max-w-[1320px] px-5 sm:px-8 space-y-10">
-          {SERVICES_DATA.map((service) => (
-            <Reveal key={service.id}>
-              <article
-                id={service.id}
-                className="scroll-mt-24 rounded-xl border border-[#1F2D4A] bg-[#0C1220] p-6 sm:p-10 lg:p-12"
+      {/* Detailed Service Sections */}
+      <div className="space-y-16 sm:space-y-24">
+        {activeServices.map((service, idx) => (
+          <Reveal key={service.id}>
+            <section
+              id={service.id}
+              className="scroll-mt-24 rounded-3xl border border-[#1E2A4A] bg-[#0B1022]/85 p-6 sm:p-10 lg:p-12"
+            >
+              <div
+                className={`grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center ${
+                  idx % 2 === 1 ? 'lg:[&>*:first-child]:order-2' : ''
+                }`}
               >
-                <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-                  {/* Left: Overview */}
-                  <div className="lg:col-span-5 space-y-4">
-                    <span className="font-mono text-xs tabular-nums text-[#E2B96F]">
+                {/* Visual 3D Motif */}
+                <div className="lg:col-span-5 space-y-5">
+                  <ServiceVisual3D visualKey={service.visualKey} index={service.index} />
+                  {/* 4-Step Process */}
+                  {service.process && service.process.length > 0 && (
+                    <div className="rounded-2xl border border-[#1E2A4A] bg-[#070B1A] p-5 space-y-3">
+                      <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#A78BFA]">
+                        Delivery Workflow
+                      </p>
+                      <ol className="grid grid-cols-1 gap-2 sm:grid-cols-2 text-xs text-[#9FB0CC]">
+                        {service.process.map((step, sIdx) => (
+                          <li key={step} className="flex items-center gap-2">
+                            <span className="font-mono tabular-nums text-[#22D3EE]">
+                              0{sIdx + 1}
+                            </span>
+                            <span>{step}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  )}
+                </div>
+
+                {/* Details */}
+                <div className="lg:col-span-7 space-y-6">
+                  <div className="space-y-3">
+                    <p className="font-mono text-xs tabular-nums uppercase tracking-[0.18em] text-[#22D3EE]">
                       Service {service.index}
-                    </span>
-                    <h2 className="font-editorial text-3xl sm:text-4xl font-medium text-[#F3F6FB]">
+                    </p>
+                    <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#F4F7FF]">
                       {service.title}
                     </h2>
-                    <p className="text-sm sm:text-base leading-relaxed text-[#A9B7CF]">
+                    <p className="text-sm sm:text-base leading-relaxed text-[#9FB0CC]">
                       {service.detailedDescription}
                     </p>
-
-                    <div className="pt-3">
-                      <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#7687A6] mb-2">
-                        Suitable For
-                      </p>
-                      <p className="text-sm text-[#F3F6FB]">
-                        {service.suitableFor.join(' · ')}
-                      </p>
-                    </div>
                   </div>
 
-                  {/* Right: Features & Actions */}
-                  <div className="lg:col-span-7 flex flex-col justify-between gap-8 lg:border-l lg:border-[#1F2D4A] lg:pl-10">
-                    <div>
-                      <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#E2B96F] mb-4">
-                        What Is Included
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    <div className="space-y-3">
+                      <p className="text-xs font-medium uppercase tracking-[0.12em] text-[#F4F7FF]">
+                        Key Features
                       </p>
-                      <ul className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                      <ul className="space-y-2 text-sm text-[#9FB0CC]">
                         {service.features.map((feat) => (
-                          <li key={feat} className="flex items-start gap-2.5 text-sm text-[#D6CFC5]">
+                          <li key={feat} className="flex items-start gap-2.5">
                             <Check
-                              className="h-4 w-4 text-[#E2B96F] mt-0.5 shrink-0"
+                              className="h-4 w-4 shrink-0 mt-0.5 text-[#22D3EE]"
                               aria-hidden="true"
                             />
                             <span>{feat}</span>
@@ -101,29 +119,50 @@ export const ServicesPage: React.FC = () => {
                       </ul>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-4 border-t border-[#1F2D4A] pt-6">
-                      <Link
-                        to={`/request-quote?service=${encodeURIComponent(service.title)}`}
-                        className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-[#E2B96F] px-6 py-2.5 text-sm font-medium text-[#070B14] hover:bg-[#F0D194] transition-colors whitespace-nowrap"
-                      >
-                        <span>Request a Quote</span>
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                      </Link>
+                    {service.benefits && service.benefits.length > 0 && (
+                      <div className="space-y-3">
+                        <p className="text-xs font-medium uppercase tracking-[0.12em] text-[#F4F7FF]">
+                          Business Benefits
+                        </p>
+                        <ul className="space-y-2 text-sm text-[#9FB0CC]">
+                          {service.benefits.map((b) => (
+                            <li key={b} className="flex items-start gap-2.5">
+                              <span
+                                aria-hidden="true"
+                                className="h-1.5 w-1.5 shrink-0 mt-2 rounded-full bg-[#8B5CF6]"
+                              />
+                              <span>{b}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                    <Link
+                      to={`/request-quote?service=${encodeURIComponent(service.title)}`}
+                      className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl nx-accent-gradient px-6 text-sm font-medium text-white hover:brightness-110 transition-all"
+                    >
+                      <span>Start Project Enquiry</span>
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
+                    {service.demoPath && (
                       <Link
                         to={service.demoPath}
-                        className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-[#293A5E] px-6 py-2.5 text-sm font-medium text-[#F3F6FB] hover:border-[#E2B96F] hover:text-[#E2B96F] transition-colors whitespace-nowrap"
+                        className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[#2B3B64] bg-[#070B1A] px-6 text-sm text-[#F4F7FF] hover:border-[#22D3EE] transition-colors"
                       >
                         <span>{service.demoLabel}</span>
-                        <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                        <ArrowUpRight className="h-4 w-4 text-[#22D3EE]" aria-hidden="true" />
                       </Link>
-                    </div>
+                    )}
                   </div>
                 </div>
-              </article>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-    </>
+              </div>
+            </section>
+          </Reveal>
+        ))}
+      </div>
+    </div>
   );
 };

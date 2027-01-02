@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Check, AlertCircle, MessageCircle, ArrowRight } from 'lucide-react';
 import { BudgetRange } from '../types';
-import { SERVICES_DATA } from '../data/servicesData';
 import { useStore } from '../context/StoreContext';
 import { buildWhatsAppLink } from '../lib/config';
 
@@ -11,6 +10,15 @@ const BUDGET_OPTIONS: BudgetRange[] = [
   '₹5,000–₹10,000',
   '₹10,000–₹20,000',
   '₹20,000+',
+  'Custom / To Be Discussed',
+];
+
+const TIMELINE_OPTIONS = [
+  'As soon as possible (1–2 weeks)',
+  'Standard (3–4 weeks)',
+  'Flexible (1–2 months)',
+  'Long-term / Phased Build',
+  'Exploring / Not Decided',
 ];
 
 interface EnquiryFormProps {
@@ -24,14 +32,19 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
   initialTemplate = '',
   submitLabel = 'Submit Project Enquiry',
 }) => {
-  const { templates, submitEnquiry, siteSettings } = useStore();
+  const { templates, services, submitEnquiry, siteSettings } = useStore();
+  const activeServices = services.filter((s) => s.isActive);
+
   const [fullName, setFullName] = useState('');
   const [businessName, setBusinessName] = useState('');
   const [email, setEmail] = useState('');
   const [whatsappNumber, setWhatsappNumber] = useState('');
-  const [websiteType, setWebsiteType] = useState(initialService || SERVICES_DATA[0].title);
+  const [websiteType, setWebsiteType] = useState(
+    initialService || activeServices[0]?.title || 'Professional Website Development'
+  );
   const [selectedTemplate, setSelectedTemplate] = useState(initialTemplate);
-  const [budget, setBudget] = useState<BudgetRange>('₹5,000–₹10,000');
+  const [budget, setBudget] = useState<BudgetRange>('Custom / To Be Discussed');
+  const [timeline, setTimeline] = useState(TIMELINE_OPTIONS[1]);
   const [projectDescription, setProjectDescription] = useState('');
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -74,13 +87,11 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
     setSubmitError(null);
     if (submitting) return;
 
-    // Silent honeypot trap: bots populate hidden fields; skip Firestore write
     if (honeypot.trim().length > 0) {
       setSubmittedRecord({ name: fullName.trim() || 'Guest', whatsappText: '' });
       return;
     }
 
-    // Cooldown guard against rapid repeated submissions
     if (Date.now() - lastSubmitTime.current < 15000) {
       setSubmitError('Please wait a few seconds before submitting another enquiry.');
       return;
@@ -88,10 +99,9 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
 
     if (!validate()) return;
 
-    // Prevent accidental duplicate submission of identical payload in same session
     const payloadHash = `${email.trim().toLowerCase()}|${projectDescription.trim().toLowerCase()}`;
     if (lastSubmitHash.current === payloadHash) {
-      setSubmitError('This enquiry has already been submitted. Update the details to send a new request.');
+      setSubmitError('This enquiry has already been submitted. Update details to send a new one.');
       return;
     }
 
@@ -104,6 +114,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
       websiteType,
       selectedTemplate,
       budget,
+      timeline,
       projectDescription: projectDescription.trim(),
     });
     setSubmitting(false);
@@ -116,37 +127,35 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
     lastSubmitHash.current = payloadHash;
     lastSubmitTime.current = Date.now();
     const whatsappText = [
-      `Hello NEXORA, I submitted a project enquiry:`,
+      `Hello ${siteSettings.brandName}, I submitted a project enquiry:`,
       `Name: ${fullName.trim()}`,
       businessName.trim() ? `Business: ${businessName.trim()}` : '',
-      `Service: ${websiteType}`,
+      `Project Type: ${websiteType}`,
       selectedTemplate ? `Template: ${selectedTemplate}` : '',
       `Budget: ${budget}`,
+      `Timeline: ${timeline}`,
       `Brief: ${projectDescription.trim()}`,
     ]
       .filter(Boolean)
       .join('\n');
 
-    setSubmittedRecord({
-      name: fullName.trim(),
-      whatsappText,
-    });
+    setSubmittedRecord({ name: fullName.trim(), whatsappText });
   };
 
   if (submittedRecord) {
     const waHref = buildWhatsAppLink(submittedRecord.whatsappText, siteSettings.whatsappNumber);
     return (
-      <div className="rounded-xl border border-[#E2B96F]/40 bg-[#101728] p-8 sm:p-10 space-y-6">
-        <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#E2B96F]/15 text-[#E2B96F]">
+      <div className="rounded-3xl border border-[#22D3EE]/40 bg-[#0B1022] p-8 sm:p-10 space-y-6">
+        <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[#22D3EE]/15 text-[#22D3EE]">
           <Check className="h-6 w-6" aria-hidden="true" />
         </div>
         <div className="space-y-2">
-          <h3 className="font-editorial text-3xl sm:text-4xl font-medium text-[#F3F6FB]">
+          <h3 className="font-display text-3xl sm:text-4xl font-semibold text-[#F4F7FF]">
             Enquiry Received, {submittedRecord.name}.
           </h3>
-          <p className="text-sm sm:text-base leading-relaxed text-[#A9B7CF]">
-            Your project brief has been saved securely in our system. We will review your
-            requirements and follow up shortly. You can also send a copy directly via WhatsApp.
+          <p className="text-sm sm:text-base leading-relaxed text-[#9FB0CC]">
+            Your brief has been securely stored in our system. We will review your scope and
+            timeline and reply promptly. You can also share a direct copy via WhatsApp.
           </p>
         </div>
 
@@ -156,7 +165,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
               href={waHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-md bg-[#E2B96F] px-6 text-sm font-medium text-[#070B14] hover:bg-[#F0D194] transition-colors"
+              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl nx-accent-gradient px-6 text-sm font-medium text-white hover:brightness-110 transition-all"
             >
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
               <span>Send Copy on WhatsApp</span>
@@ -172,7 +181,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
               setEmail('');
               setWhatsappNumber('');
             }}
-            className="inline-flex min-h-[46px] items-center justify-center rounded-md border border-[#293A5E] px-6 text-sm text-[#F3F6FB] hover:border-[#E2B96F] hover:text-[#E2B96F] transition-colors cursor-pointer"
+            className="inline-flex min-h-[46px] items-center justify-center rounded-xl border border-[#2B3B64] px-6 text-sm text-[#F4F7FF] hover:border-[#8B5CF6] transition-colors cursor-pointer"
           >
             Submit Another Enquiry
           </button>
@@ -182,22 +191,21 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
   }
 
   const inputBase =
-    'min-h-[46px] w-full rounded-md border bg-[#070B14] px-4 py-2.5 text-sm text-[#F3F6FB] placeholder:text-[#6E685F] transition-colors focus:border-[#E2B96F] focus:outline-none';
+    'min-h-[46px] w-full rounded-xl border bg-[#050814] px-4 py-2.5 text-sm text-[#F4F7FF] placeholder:text-[#5C6F94] transition-colors focus:border-[#22D3EE] focus:outline-none';
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-6">
-
       {submitError && (
         <div
           role="alert"
-          className="flex items-start gap-3 rounded-lg border border-red-500/40 bg-red-950/30 p-4 text-xs text-red-200"
+          className="flex items-start gap-3 rounded-xl border border-red-500/40 bg-red-950/35 p-4 text-xs text-red-200"
         >
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
           <p>{submitError}</p>
         </div>
       )}
 
-      {/* Hidden honeypot field to deter automated spam bots */}
+      {/* Spam honeypot */}
       <div className="sr-only" aria-hidden="true">
         <label htmlFor="enq-website-hp">Leave this field empty</label>
         <input
@@ -212,8 +220,8 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <label htmlFor="enq-fullname" className="block text-xs font-medium text-[#D6CFC5]">
-            Full Name <span className="text-[#E2B96F]">*</span>
+          <label htmlFor="enq-fullname" className="block text-xs font-medium text-[#C7D3EA]">
+            Full Name <span className="text-[#22D3EE]">*</span>
           </label>
           <input
             id="enq-fullname"
@@ -223,13 +231,13 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             placeholder="Your full name"
-            className={`${inputBase} ${errors.fullName ? 'border-red-500/70' : 'border-[#1F2D4A]'}`}
+            className={`${inputBase} ${errors.fullName ? 'border-red-500/70' : 'border-[#1E2A4A]'}`}
           />
           {errors.fullName && <p className="text-xs text-red-400">{errors.fullName}</p>}
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="enq-business" className="block text-xs font-medium text-[#D6CFC5]">
+          <label htmlFor="enq-business" className="block text-xs font-medium text-[#C7D3EA]">
             Business Name
           </label>
           <input
@@ -239,15 +247,15 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
             value={businessName}
             onChange={(e) => setBusinessName(e.target.value)}
             placeholder="Company or brand name"
-            className={`${inputBase} border-[#1F2D4A]`}
+            className={`${inputBase} border-[#1E2A4A]`}
           />
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <label htmlFor="enq-email" className="block text-xs font-medium text-[#D6CFC5]">
-            Email Address <span className="text-[#E2B96F]">*</span>
+          <label htmlFor="enq-email" className="block text-xs font-medium text-[#C7D3EA]">
+            Email Address <span className="text-[#22D3EE]">*</span>
           </label>
           <input
             id="enq-email"
@@ -257,14 +265,14 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@company.com"
-            className={`${inputBase} ${errors.email ? 'border-red-500/70' : 'border-[#1F2D4A]'}`}
+            className={`${inputBase} ${errors.email ? 'border-red-500/70' : 'border-[#1E2A4A]'}`}
           />
           {errors.email && <p className="text-xs text-red-400">{errors.email}</p>}
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="enq-whatsapp" className="block text-xs font-medium text-[#D6CFC5]">
-            WhatsApp Number
+          <label htmlFor="enq-whatsapp" className="block text-xs font-medium text-[#C7D3EA]">
+            WhatsApp / Phone <span className="text-[#6F82A6] font-normal">(Optional)</span>
           </label>
           <input
             id="enq-whatsapp"
@@ -273,7 +281,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
             value={whatsappNumber}
             onChange={(e) => setWhatsappNumber(e.target.value)}
             placeholder="+91 98XXX XXXXX"
-            className={`${inputBase} ${errors.whatsappNumber ? 'border-red-500/70' : 'border-[#1F2D4A]'}`}
+            className={`${inputBase} ${errors.whatsappNumber ? 'border-red-500/70' : 'border-[#1E2A4A]'}`}
           />
           {errors.whatsappNumber && <p className="text-xs text-red-400">{errors.whatsappNumber}</p>}
         </div>
@@ -281,57 +289,73 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <label htmlFor="enq-type" className="block text-xs font-medium text-[#D6CFC5]">
-            Website Type
+          <label htmlFor="enq-type" className="block text-xs font-medium text-[#C7D3EA]">
+            Project Type
           </label>
           <select
             id="enq-type"
             value={websiteType}
             onChange={(e) => setWebsiteType(e.target.value)}
-            className={`${inputBase} border-[#1F2D4A]`}
+            className={`${inputBase} border-[#1E2A4A]`}
           >
-            {SERVICES_DATA.map((s) => (
-              <option key={s.id} value={s.title} className="bg-[#101728] text-[#F3F6FB]">
+            {activeServices.map((s) => (
+              <option key={s.id} value={s.title} className="bg-[#0B1022] text-[#F4F7FF]">
                 {s.title}
               </option>
             ))}
+            {initialService && !activeServices.some((s) => s.title === initialService) && (
+              <option value={initialService} className="bg-[#0B1022] text-[#F4F7FF]">
+                {initialService}
+              </option>
+            )}
           </select>
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="enq-template" className="block text-xs font-medium text-[#D6CFC5]">
-            Selected Template <span className="text-[#7687A6] font-normal">(Optional)</span>
+          <label htmlFor="enq-timeline" className="block text-xs font-medium text-[#C7D3EA]">
+            Expected Timeline
           </label>
           <select
-            id="enq-template"
-            value={selectedTemplate}
-            onChange={(e) => setSelectedTemplate(e.target.value)}
-            className={`${inputBase} border-[#1F2D4A]`}
+            id="enq-timeline"
+            value={timeline}
+            onChange={(e) => setTimeline(e.target.value)}
+            className={`${inputBase} border-[#1E2A4A]`}
           >
-            <option value="" className="bg-[#101728] text-[#F3F6FB]">
-              Custom Design (No Template)
-            </option>
-            {templates
-              .filter((t) => t.isActive)
-              .map((t) => (
-                <option key={t.id} value={t.name} className="bg-[#101728] text-[#F3F6FB]">
-                  {t.name} — {t.subCategory}
-                </option>
-              ))}
-            {initialTemplate &&
-              !templates.some((t) => t.name === initialTemplate) && (
-                <option value={initialTemplate} className="bg-[#101728] text-[#F3F6FB]">
-                  {initialTemplate}
-                </option>
-              )}
+            {TIMELINE_OPTIONS.map((t) => (
+              <option key={t} value={t} className="bg-[#0B1022] text-[#F4F7FF]">
+                {t}
+              </option>
+            ))}
           </select>
         </div>
       </div>
 
-      {/* Budget selector */}
+      <div className="space-y-1.5">
+        <label htmlFor="enq-template" className="block text-xs font-medium text-[#C7D3EA]">
+          Selected Template <span className="text-[#6F82A6] font-normal">(Optional)</span>
+        </label>
+        <select
+          id="enq-template"
+          value={selectedTemplate}
+          onChange={(e) => setSelectedTemplate(e.target.value)}
+          className={`${inputBase} border-[#1E2A4A]`}
+        >
+          <option value="" className="bg-[#0B1022] text-[#F4F7FF]">
+            Custom Design (No Template)
+          </option>
+          {templates
+            .filter((t) => t.isActive)
+            .map((t) => (
+              <option key={t.id} value={t.name} className="bg-[#0B1022] text-[#F4F7FF]">
+                {t.name} — {t.subCategory}
+              </option>
+            ))}
+        </select>
+      </div>
+
       <div className="space-y-2">
-        <span className="block text-xs font-medium text-[#D6CFC5]">Approximate Budget</span>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+        <span className="block text-xs font-medium text-[#C7D3EA]">Estimated Budget</span>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {BUDGET_OPTIONS.map((option) => {
             const active = budget === option;
             return (
@@ -340,10 +364,10 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
                 type="button"
                 onClick={() => setBudget(option)}
                 aria-pressed={active}
-                className={`min-h-[42px] rounded-md px-3 py-2 text-xs font-mono tabular-nums transition-colors cursor-pointer ${
+                className={`min-h-[42px] rounded-xl px-3 py-2 text-xs font-mono tabular-nums transition-all cursor-pointer ${
                   active
-                    ? 'bg-[#E2B96F] text-[#070B14] font-medium'
-                    : 'border border-[#1F2D4A] bg-[#070B14] text-[#A9B7CF] hover:border-[#3E3E48] hover:text-[#F3F6FB]'
+                    ? 'nx-accent-gradient text-white font-medium'
+                    : 'border border-[#1E2A4A] bg-[#050814] text-[#9FB0CC] hover:border-[#8B5CF6] hover:text-[#F4F7FF]'
                 }`}
               >
                 {option}
@@ -354,8 +378,8 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
       </div>
 
       <div className="space-y-1.5">
-        <label htmlFor="enq-desc" className="block text-xs font-medium text-[#D6CFC5]">
-          Project Description <span className="text-[#E2B96F]">*</span>
+        <label htmlFor="enq-desc" className="block text-xs font-medium text-[#C7D3EA]">
+          Project Description <span className="text-[#22D3EE]">*</span>
         </label>
         <textarea
           id="enq-desc"
@@ -364,9 +388,9 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
           maxLength={2500}
           value={projectDescription}
           onChange={(e) => setProjectDescription(e.target.value)}
-          placeholder="Tell us about your business, pages you need, goals, or any timeline expectations..."
-          className={`w-full rounded-md border bg-[#070B14] px-4 py-3 text-sm text-[#F3F6FB] placeholder:text-[#6E685F] transition-colors focus:border-[#E2B96F] focus:outline-none ${
-            errors.projectDescription ? 'border-red-500/70' : 'border-[#1F2D4A]'
+          placeholder="Describe your product goals, key pages or features, target users, and any integrations you need..."
+          className={`w-full rounded-xl border bg-[#050814] px-4 py-3 text-sm text-[#F4F7FF] placeholder:text-[#5C6F94] transition-colors focus:border-[#22D3EE] focus:outline-none ${
+            errors.projectDescription ? 'border-red-500/70' : 'border-[#1E2A4A]'
           }`}
         />
         {errors.projectDescription && (
@@ -378,7 +402,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-md bg-[#E2B96F] px-8 text-sm font-medium text-[#070B14] hover:bg-[#F0D194] disabled:opacity-60 transition-colors cursor-pointer"
+          className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl nx-accent-gradient px-8 text-sm font-medium text-white shadow-[0_0_24px_rgba(59,130,246,0.25)] hover:brightness-110 disabled:opacity-60 transition-all cursor-pointer"
         >
           <span>{submitting ? 'Submitting Enquiry...' : submitLabel}</span>
           {!submitting && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
@@ -387,7 +411,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
         <a
           href={
             buildWhatsAppLink(
-              `Hello ${siteSettings.brandName}, I would like a quote for ${websiteType}${
+              `Hello ${siteSettings.brandName}, I would like to discuss ${websiteType}${
                 selectedTemplate ? ` (based on ${selectedTemplate})` : ''
               }.`,
               siteSettings.whatsappNumber
@@ -395,10 +419,10 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
           }
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-md border border-[#293A5E] px-6 text-sm text-[#F3F6FB] hover:border-[#E2B96F] hover:text-[#E2B96F] transition-colors"
+          className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#2B3B64] px-6 text-sm text-[#F4F7FF] hover:border-[#22D3EE] transition-colors"
         >
-          <MessageCircle className="h-4 w-4" aria-hidden="true" />
-          <span>Enquire via WhatsApp</span>
+          <MessageCircle className="h-4 w-4 text-[#22D3EE]" aria-hidden="true" />
+          <span>Chat on WhatsApp</span>
         </a>
       </div>
     </form>

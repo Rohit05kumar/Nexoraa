@@ -1,14 +1,26 @@
 import React, { useState, useEffect } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Menu, X, ArrowUpRight, Mail, MapPin, MessageCircle } from 'lucide-react';
-import { buildWhatsAppLink } from '../lib/config';
+import {
+  Menu,
+  X,
+  ArrowUpRight,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Github,
+  Linkedin,
+  Instagram,
+  Globe,
+} from 'lucide-react';
+import { buildWhatsAppLink, isValidSafeUrl } from '../lib/config';
 import { useStore } from '../context/StoreContext';
 
 const NAV_LINKS = [
   { label: 'Home', to: '/' },
   { label: 'Services', to: '/services' },
-  { label: 'Our Work', to: '/work' },
+  { label: 'Work', to: '/work' },
   { label: 'Templates', to: '/templates' },
+  { label: 'Pricing', to: '/pricing' },
   { label: 'About', to: '/about' },
   { label: 'Contact', to: '/contact' },
 ];
@@ -24,28 +36,72 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   }, [pathname]);
 
   const waHref = buildWhatsAppLink(
-    `Hello ${siteSettings.brandName}, I would like to discuss a website project.`,
+    `Hello ${siteSettings.brandName}, I would like to discuss a digital project.`,
     siteSettings.whatsappNumber
   );
 
+  const socials = [
+    { label: 'Instagram', href: siteSettings.instagramUrl, icon: Instagram },
+    { label: 'LinkedIn', href: siteSettings.linkedinUrl, icon: Linkedin },
+    { label: 'GitHub', href: siteSettings.githubUrl, icon: Github },
+    { label: 'Website', href: siteSettings.xUrl, icon: Globe },
+  ].filter((s) => s.href && isValidSafeUrl(s.href));
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#070B14] text-[#F3F6FB]">
-      {/* Sticky Single-Row Header */}
-      <header className="sticky top-0 z-50 border-b border-[#1F2D4A]/90 bg-[#070B14]/95 backdrop-blur-md">
-        <div className="mx-auto flex h-[68px] max-w-[1320px] items-center justify-between gap-8 px-5 sm:px-8">
-          {/* Zone 1: Clean single-element wordmark */}
+    <div className="min-h-screen flex flex-col bg-[#050814] text-[#F4F7FF] selection:bg-[#8B5CF6]/35 selection:text-[#F4F7FF]">
+      {/* Sticky Single-Row Studio Header */}
+      <header className="sticky top-0 z-50 border-b border-[#1E2A4A]/85 bg-[#050814]/90 backdrop-blur-md">
+        <div className="mx-auto flex h-[70px] max-w-[1320px] items-center justify-between gap-6 px-5 sm:px-8">
+          {/* Brand Mark */}
           <Link
             to="/"
-            className="font-editorial text-2xl font-semibold tracking-[0.22em] text-[#F3F6FB] hover:text-[#E2B96F] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 group"
             aria-label={`${siteSettings.brandName} Home`}
           >
-            {siteSettings.brandName}
+            <svg
+              width="28"
+              height="28"
+              viewBox="0 0 64 64"
+              fill="none"
+              aria-hidden="true"
+              className="shrink-0"
+            >
+              <defs>
+                <linearGradient id="hdr-nx" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#22D3EE" />
+                  <stop offset="50%" stopColor="#3B82F6" />
+                  <stop offset="100%" stopColor="#8B5CF6" />
+                </linearGradient>
+              </defs>
+              <rect width="64" height="64" rx="16" fill="#0B1022" />
+              <rect
+                x="1.5"
+                y="1.5"
+                width="61"
+                height="61"
+                rx="14.5"
+                stroke="url(#hdr-nx)"
+                strokeOpacity="0.45"
+                strokeWidth="2"
+              />
+              <path
+                d="M20 45V19L44 45V19"
+                stroke="url(#hdr-nx)"
+                strokeWidth="5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <circle cx="44" cy="19" r="3" fill="#22D3EE" />
+            </svg>
+            <span className="font-display text-lg font-semibold tracking-[0.22em] text-[#F4F7FF] group-hover:text-[#C4B5FD] transition-colors">
+              {siteSettings.brandName}
+            </span>
           </Link>
 
-          {/* Zone 2: Clean single-line navigation links */}
+          {/* Desktop Single-Line Navigation */}
           <nav
             aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-7 text-[13px] tracking-[0.02em]"
+            className="hidden lg:flex items-center gap-6 text-[13px] tracking-[0.01em]"
           >
             {NAV_LINKS.map((link) => (
               <NavLink
@@ -55,8 +111,8 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 className={({ isActive }) =>
                   `relative py-1 whitespace-nowrap shrink-0 transition-colors ${
                     isActive
-                      ? 'text-[#F3F6FB] font-medium'
-                      : 'text-[#A9B7CF] hover:text-[#F3F6FB]'
+                      ? 'text-[#F4F7FF] font-medium'
+                      : 'text-[#9FB0CC] hover:text-[#F4F7FF]'
                   }`
                 }
               >
@@ -66,7 +122,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                     {isActive && (
                       <span
                         aria-hidden="true"
-                        className="absolute bottom-[-2px] left-0 right-0 h-[1px] bg-[#E2B96F]"
+                        className="absolute -bottom-[2px] left-0 right-0 h-[1.5px] bg-gradient-to-r from-[#8B5CF6] via-[#3B82F6] to-[#22D3EE]"
                       />
                     )}
                   </>
@@ -75,11 +131,11 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             ))}
           </nav>
 
-          {/* Zone 3: Single primary action + compact mobile toggle */}
+          {/* Primary CTA + Mobile Toggle */}
           <div className="flex items-center gap-3 shrink-0">
             <Link
               to="/request-quote"
-              className="hidden sm:inline-flex items-center justify-center rounded-md bg-[#E2B96F] px-4 py-2 text-[13px] font-medium text-[#070B14] transition-colors hover:bg-[#F0D194] whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex items-center justify-center rounded-lg nx-accent-gradient px-4 py-2 text-[13px] font-medium text-[#FFFFFF] shadow-[0_0_24px_rgba(59,130,246,0.22)] transition-transform duration-200 hover:-translate-y-0.5 hover:brightness-110 whitespace-nowrap shrink-0"
             >
               Start a Project
             </Link>
@@ -90,19 +146,19 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-nav-menu"
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-md border border-[#1F2D4A] bg-[#101728] text-[#F3F6FB] hover:border-[#E2B96F]/60 transition-colors"
+              className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-lg border border-[#1E2A4A] bg-[#0B1022] text-[#F4F7FF] hover:border-[#8B5CF6]/70 transition-colors"
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
           </div>
         </div>
 
-        {/* Compact dropdown menu below header (NOT a full-screen drawer) */}
+        {/* Compact Mobile Dropdown */}
         {mobileMenuOpen && (
           <nav
             id="mobile-nav-menu"
             aria-label="Mobile navigation"
-            className="lg:hidden border-t border-[#1F2D4A] bg-[#0C1220] px-5 py-4"
+            className="lg:hidden border-t border-[#1E2A4A] bg-[#070B1A] px-5 py-4"
           >
             <div className="grid grid-cols-2 gap-1.5">
               {NAV_LINKS.map((link) => (
@@ -111,10 +167,10 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                   to={link.to}
                   end={link.to === '/'}
                   className={({ isActive }) =>
-                    `flex items-center min-h-[44px] rounded-md px-3 text-sm transition-colors ${
+                    `flex items-center min-h-[44px] rounded-lg px-3.5 text-sm transition-colors ${
                       isActive
-                        ? 'bg-[#162036] text-[#E2B96F] font-medium'
-                        : 'text-[#A9B7CF] hover:bg-[#131C30] hover:text-[#F3F6FB]'
+                        ? 'bg-[#111936] text-[#A78BFA] font-medium border border-[#8B5CF6]/30'
+                        : 'text-[#9FB0CC] hover:bg-[#0B1022] hover:text-[#F4F7FF]'
                     }`
                   }
                 >
@@ -122,10 +178,10 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 </NavLink>
               ))}
             </div>
-            <div className="mt-3 pt-3 border-t border-[#1F2D4A]">
+            <div className="mt-3 pt-3 border-t border-[#1E2A4A]">
               <Link
                 to="/request-quote"
-                className="flex w-full min-h-[44px] items-center justify-center rounded-md bg-[#E2B96F] px-4 text-sm font-medium text-[#070B14] hover:bg-[#F0D194] transition-colors"
+                className="flex w-full min-h-[44px] items-center justify-center rounded-lg nx-accent-gradient px-4 text-sm font-medium text-white hover:brightness-110 transition-all"
               >
                 Start a Project
               </Link>
@@ -137,36 +193,52 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       {/* Main Content */}
       <main className="flex-1">{children}</main>
 
-      {/* Editorial Footer */}
-      <footer className="border-t border-[#1F2D4A] bg-[#070B14]">
+      {/* Studio Footer */}
+      <footer className="border-t border-[#1E2A4A] bg-[#050814]">
         <div className="mx-auto max-w-[1320px] px-5 sm:px-8 py-16">
           <div className="grid grid-cols-1 gap-12 md:grid-cols-12">
             {/* Brand column */}
-            <div className="md:col-span-5 space-y-4">
+            <div className="md:col-span-4 space-y-4">
               <Link
                 to="/"
-                className="inline-block font-editorial text-3xl font-semibold tracking-[0.22em] text-[#F3F6FB]"
+                className="inline-flex items-center gap-2.5 font-display text-2xl font-semibold tracking-[0.22em] text-[#F4F7FF]"
               >
                 {siteSettings.brandName}
               </Link>
-              <p className="text-xs tracking-[0.18em] uppercase text-[#E2B96F]">
+              <p className="text-xs font-mono tracking-[0.16em] uppercase text-[#22D3EE]">
                 {siteSettings.tagline}
               </p>
-              <p className="max-w-sm text-sm leading-relaxed text-[#A9B7CF]">
-                A web development studio building refined, responsive websites and custom digital
-                experiences tailored to growing businesses and independent brands.
+              <p className="max-w-sm text-sm leading-relaxed text-[#9FB0CC]">
+                A creative technology studio engineering bespoke websites, e-commerce stores,
+                mobile applications, custom software, and AI-enabled systems.
               </p>
+              {socials.length > 0 && (
+                <div className="flex items-center gap-3 pt-2">
+                  {socials.map(({ label, href, icon: Icon }) => (
+                    <a
+                      key={label}
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={label}
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#1E2A4A] bg-[#0B1022] text-[#9FB0CC] hover:border-[#8B5CF6] hover:text-[#F4F7FF] transition-colors"
+                    >
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Navigation */}
             <div className="md:col-span-2 space-y-3">
-              <p className="text-xs font-medium tracking-[0.12em] uppercase text-[#F3F6FB]">
-                Pages
+              <p className="text-xs font-medium tracking-[0.12em] uppercase text-[#F4F7FF]">
+                Explore
               </p>
-              <ul className="space-y-2.5 text-sm text-[#A9B7CF]">
+              <ul className="space-y-2.5 text-sm text-[#9FB0CC]">
                 {NAV_LINKS.map((link) => (
                   <li key={link.to}>
-                    <Link to={link.to} className="hover:text-[#E2B96F] transition-colors">
+                    <Link to={link.to} className="hover:text-[#22D3EE] transition-colors">
                       {link.label}
                     </Link>
                   </li>
@@ -174,52 +246,72 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               </ul>
             </div>
 
-            {/* Services */}
-            <div className="md:col-span-2 space-y-3">
-              <p className="text-xs font-medium tracking-[0.12em] uppercase text-[#F3F6FB]">
+            {/* Capabilities */}
+            <div className="md:col-span-3 space-y-3">
+              <p className="text-xs font-medium tracking-[0.12em] uppercase text-[#F4F7FF]">
                 Capabilities
               </p>
-              <ul className="space-y-2.5 text-sm text-[#A9B7CF]">
+              <ul className="space-y-2.5 text-sm text-[#9FB0CC]">
                 <li>
-                  <Link to="/services#business-websites" className="hover:text-[#E2B96F] transition-colors">
-                    Business Websites
+                  <Link
+                    to="/services#professional-website-development"
+                    className="hover:text-[#22D3EE] transition-colors"
+                  >
+                    Website & E-commerce
                   </Link>
                 </li>
                 <li>
-                  <Link to="/services#restaurant-websites" className="hover:text-[#E2B96F] transition-colors">
-                    Restaurant Websites
+                  <Link
+                    to="/services#custom-web-applications"
+                    className="hover:text-[#22D3EE] transition-colors"
+                  >
+                    Custom Web & SaaS Apps
                   </Link>
                 </li>
                 <li>
-                  <Link to="/services#ecommerce-websites" className="hover:text-[#E2B96F] transition-colors">
-                    E-commerce
+                  <Link
+                    to="/services#mobile-app-development"
+                    className="hover:text-[#22D3EE] transition-colors"
+                  >
+                    Android & iOS Development
                   </Link>
                 </li>
                 <li>
-                  <Link to="/services#custom-web-applications" className="hover:text-[#E2B96F] transition-colors">
-                    Custom Web Apps
+                  <Link
+                    to="/services#ai-integration-and-automation"
+                    className="hover:text-[#22D3EE] transition-colors"
+                  >
+                    AI Integration & Chatbots
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/services#ui-ux-product-design"
+                    className="hover:text-[#22D3EE] transition-colors"
+                  >
+                    UI/UX & Product Design
                   </Link>
                 </li>
               </ul>
             </div>
 
-            {/* Direct contact */}
+            {/* Direct Contact */}
             <div className="md:col-span-3 space-y-3">
-              <p className="text-xs font-medium tracking-[0.12em] uppercase text-[#F3F6FB]">
+              <p className="text-xs font-medium tracking-[0.12em] uppercase text-[#F4F7FF]">
                 Enquiries
               </p>
-              <ul className="space-y-3 text-sm text-[#A9B7CF]">
+              <ul className="space-y-3 text-sm text-[#9FB0CC]">
                 <li className="flex items-center gap-2.5">
-                  <Mail className="h-4 w-4 text-[#E2B96F] shrink-0" aria-hidden="true" />
+                  <Mail className="h-4 w-4 text-[#8B5CF6] shrink-0" aria-hidden="true" />
                   <a
                     href={`mailto:${siteSettings.contactEmail}`}
-                    className="hover:text-[#F3F6FB] transition-colors truncate"
+                    className="hover:text-[#F4F7FF] transition-colors truncate"
                   >
                     {siteSettings.contactEmail}
                   </a>
                 </li>
                 <li className="flex items-center gap-2.5">
-                  <MapPin className="h-4 w-4 text-[#E2B96F] shrink-0" aria-hidden="true" />
+                  <MapPin className="h-4 w-4 text-[#3B82F6] shrink-0" aria-hidden="true" />
                   <span>{siteSettings.location}</span>
                 </li>
                 {waHref && (
@@ -228,7 +320,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                       href={waHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-[#E2B96F] hover:text-[#F0D194] transition-colors"
+                      className="inline-flex items-center gap-2 text-[#22D3EE] hover:text-[#67E8F9] transition-colors"
                     >
                       <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>Message on WhatsApp</span>
@@ -240,18 +332,26 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               <div className="pt-2">
                 <Link
                   to="/request-quote"
-                  className="inline-flex items-center gap-2 border-b border-[#E2B96F] pb-1 text-sm text-[#F3F6FB] hover:text-[#E2B96F] transition-colors"
+                  className="inline-flex items-center gap-2 border-b border-[#8B5CF6] pb-1 text-sm text-[#F4F7FF] hover:text-[#22D3EE] hover:border-[#22D3EE] transition-colors"
                 >
-                  <span>Request a Quote</span>
+                  <span>Start Your Project</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </div>
             </div>
           </div>
 
-          <div className="mt-14 flex flex-col gap-3 border-t border-[#1F2D4A] pt-6 sm:flex-row sm:items-center sm:justify-between text-xs text-[#7687A6]">
-            <p>© {new Date().getFullYear()} NEXORA. All rights reserved.</p>
-            <p>Portfolio concepts labelled as demo projects</p>
+          <div className="mt-14 flex flex-col gap-3 border-t border-[#1E2A4A] pt-6 sm:flex-row sm:items-center sm:justify-between text-xs text-[#6F82A6]">
+            <p>© {new Date().getFullYear()} {siteSettings.brandName}. All rights reserved.</p>
+            <div className="flex flex-wrap items-center gap-5">
+              <Link to="/privacy" className="hover:text-[#F4F7FF] transition-colors">
+                Privacy Policy
+              </Link>
+              <Link to="/terms" className="hover:text-[#F4F7FF] transition-colors">
+                Terms & Conditions
+              </Link>
+              <span>Sample concepts labelled as Demo Projects</span>
+            </div>
           </div>
         </div>
       </footer>

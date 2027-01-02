@@ -1,182 +1,197 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ShieldCheck, Layers, Cpu, Sparkles } from 'lucide-react';
 import { PageSEO } from '../components/PageSEO';
 import { Reveal } from '../components/Reveal';
-import { ASSETS } from '../data/seedData';
-
-const PRINCIPLES = [
-  {
-    index: '01',
-    title: 'Design Philosophy',
-    body: 'Restraint outperforms decoration. We rely on clean proportions, expressive yet legible typography, calm surface contrast, and generous whitespace so every brand presents itself with quiet confidence.',
-  },
-  {
-    index: '02',
-    title: 'Development Approach',
-    body: 'We engineer sites with modern React, TypeScript, and semantic HTML—avoiding bloated page builders and fragile third-party plugin stacks. Pages stay fast, accessible, and maintainable as your business grows.',
-  },
-  {
-    index: '03',
-    title: 'Focus on Quality',
-    body: 'Every layout is checked across mobile and desktop widths, with careful attention to contrast ratios, image cropping, keyboard focus states, form validation, and direct URL navigation.',
-  },
-  {
-    index: '04',
-    title: 'Client Collaboration',
-    body: 'You stay informed at every milestone. Whether we are tailoring one of our template concepts or designing from a blank canvas, scope, pricing expectations, and review rounds remain direct and transparent.',
-  },
-];
-
-const WORKFLOW = [
-  {
-    step: 'Phase 01',
-    title: 'Scope & Direction',
-    body: 'We review your business objectives, page structure, content readiness, and preferred aesthetic direction before committing to a build schedule.',
-  },
-  {
-    step: 'Phase 02',
-    title: 'Design & Prototyping',
-    body: 'We establish visual hierarchy, typography, and layout rhythm so desktop and mobile experiences feel cohesive from the start.',
-  },
-  {
-    step: 'Phase 03',
-    title: 'Engineering & Testing',
-    body: 'Responsive components, validated enquiry forms, SEO metadata, and any database integrations are built and tested across viewport sizes.',
-  },
-  {
-    step: 'Phase 04',
-    title: 'Deployment & Support',
-    body: 'We deploy the finished site cleanly, confirm routing and forms work in production, and hand over clear documentation.',
-  },
-];
+import {
+  DEVELOPMENT_PROCESS,
+  TECH_STACK_GROUPS,
+  WHY_CHOOSE_STUDIO,
+} from '../data/studioDefaults';
 
 export const AboutPage: React.FC = () => {
   return (
-    <>
+    <div className="mx-auto max-w-[1320px] px-5 sm:px-8 py-14 sm:py-20 space-y-20">
       <PageSEO
-        title="About NEXORA — Digital Experiences, Built With Purpose"
-        description="Learn about NEXORA's design philosophy, engineering standards, client collaboration approach, and development workflow."
+        title="About — Vision, Philosophy & Engineering Approach"
+        description="Learn about NEXORA's vision, mission, engineering philosophy, development workflow, and technology expertise."
       />
 
-      {/* Editorial Hero */}
-      <section className="border-b border-[#1F2D4A] bg-[#070B14] py-16 lg:py-24">
-        <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-6 space-y-6">
-              <p className="text-xs font-medium tracking-[0.22em] uppercase text-[#E2B96F]">
-                About NEXORA
-              </p>
-              <h1
-                className="font-editorial font-medium leading-[1.06] text-[#F3F6FB]"
-                style={{ fontSize: 'clamp(2.6rem, 4.8vw, 4.25rem)' }}
-              >
-                Digital Experiences, Built With Purpose.
-              </h1>
-              <p className="text-base leading-relaxed text-[#A9B7CF]">
-                NEXORA is a web development agency focused on helping businesses, founders, and
-                independent brands establish a credible, high-craft presence online. We combine
-                editorial design sensibility with reliable modern frontend and full-stack
-                engineering.
-              </p>
-              <p className="text-sm leading-relaxed text-[#7687A6]">
-                Rather than inventing inflated metrics or template promises, we let our craft,
-                interactive concept library, and disciplined engineering standards speak directly.
-              </p>
-            </div>
-            <div className="lg:col-span-6">
-              <div className="overflow-hidden rounded-xl border border-[#1F2D4A] bg-[#101728] aspect-[4/3]">
-                <img
-                  src={ASSETS.corporateArch}
-                  alt="Minimalist architectural interior representing precision and structural clarity"
-                  referrerPolicy="no-referrer"
-                  decoding="async"
-                  className="h-full w-full object-cover"
-                />
-              </div>
-            </div>
+      {/* Intro */}
+      <Reveal>
+        <div className="max-w-3xl space-y-5">
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#22D3EE]">
+            About The Studio
+          </p>
+          <h1 className="font-display text-4xl sm:text-5xl lg:text-[54px] font-semibold leading-[1.08] tracking-[-0.025em] text-[#F4F7FF]">
+            A focused creative technology studio built for{' '}
+            <span className="nx-gradient-text">modern digital craft.</span>
+          </h1>
+          <p className="text-base sm:text-lg leading-relaxed text-[#9FB0CC]">
+            NEXORA exists to build websites, applications, and intelligent digital systems that feel
+            architecturally intentional, run effortlessly on everyday smartphones, and stay easy to
+            operate long after launch. We do not publish invented awards, fabricated metrics, or
+            borrowed client histories—the work and engineering speak directly.
+          </p>
+        </div>
+      </Reveal>
+
+      {/* Vision & Mission */}
+      <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <Reveal>
+          <div className="h-full rounded-3xl border border-[#1E2A4A] bg-[#0B1022] p-8 sm:p-10 space-y-4">
+            <Sparkles className="h-6 w-6 text-[#A78BFA]" aria-hidden="true" />
+            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#F4F7FF]">
+              Studio Vision
+            </h2>
+            <p className="text-sm sm:text-base leading-relaxed text-[#9FB0CC]">
+              To raise the standard of digital presence for ambitious businesses and creators by
+              combining interactive 3D aesthetics, clean software engineering, and accessible
+              performance without agency bloat.
+            </p>
           </div>
+        </Reveal>
+
+        <Reveal delay={0.08}>
+          <div className="h-full rounded-3xl border border-[#1E2A4A] bg-[#0B1022] p-8 sm:p-10 space-y-4">
+            <Layers className="h-6 w-6 text-[#22D3EE]" aria-hidden="true" />
+            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#F4F7FF]">
+              Studio Mission
+            </h2>
+            <p className="text-sm sm:text-base leading-relaxed text-[#9FB0CC]">
+              To deliver tailored websites, e-commerce platforms, custom apps, and practical AI
+              workflows grounded in transparent scoping, security-first rules, and honest
+              communication from first brief to launch.
+            </p>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* Differentiators */}
+      <section className="space-y-10">
+        <Reveal>
+          <div className="space-y-3 max-w-2xl">
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#A78BFA]">
+              What Makes Us Different
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#F4F7FF]">
+              Engineered principles, not marketing slogans.
+            </h2>
+          </div>
+        </Reveal>
+
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {WHY_CHOOSE_STUDIO.map((item) => (
+            <div
+              key={item.index}
+              className="rounded-2xl border border-[#1E2A4A] bg-[#070B1A] p-6 space-y-3"
+            >
+              <p className="font-mono text-xs tabular-nums text-[#22D3EE]">{item.index}</p>
+              <h3 className="font-display text-lg font-semibold text-[#F4F7FF]">{item.title}</h3>
+              <p className="text-sm leading-relaxed text-[#9FB0CC]">{item.description}</p>
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* Four Pillars */}
-      <section className="border-b border-[#1F2D4A] bg-[#0C1220] py-20 lg:py-28">
-        <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
-          <Reveal className="max-w-2xl mb-14 space-y-3">
-            <p className="text-xs font-medium tracking-[0.2em] uppercase text-[#E2B96F]">
-              How We Work
-            </p>
-            <h2 className="font-editorial text-4xl sm:text-5xl font-medium text-[#F3F6FB]">
-              Principles Behind Every Build
-            </h2>
-          </Reveal>
+      {/* Approach to Tech & Development Philosophy */}
+      <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="rounded-3xl border border-[#1E2A4A] bg-gradient-to-br from-[#0B1022] to-[#070B1A] p-8 sm:p-10 space-y-4">
+          <Cpu className="h-6 w-6 text-[#3B82F6]" aria-hidden="true" />
+          <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#F4F7FF]">
+            Our Approach to Technology
+          </h2>
+          <p className="text-sm sm:text-base leading-relaxed text-[#9FB0CC]">
+            We select tools for maintainability and real-world speed—not hype. Lightweight Three.js
+            scenes pause off-screen and respect reduced-motion settings. Data flows through strict
+            validation schemas. Sensitive API keys stay off client bundles completely.
+          </p>
+        </div>
 
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-            {PRINCIPLES.map((item) => (
-              <Reveal
-                key={item.index}
-                className="rounded-xl border border-[#1F2D4A] bg-[#101728] p-8 space-y-3"
-              >
-                <span className="font-mono text-xs tabular-nums text-[#E2B96F]">{item.index}</span>
-                <h3 className="font-editorial text-3xl font-medium text-[#F3F6FB]">{item.title}</h3>
-                <p className="text-sm sm:text-base leading-relaxed text-[#A9B7CF]">{item.body}</p>
-              </Reveal>
-            ))}
-          </div>
+        <div className="rounded-3xl border border-[#1E2A4A] bg-gradient-to-br from-[#0B1022] to-[#070B1A] p-8 sm:p-10 space-y-4">
+          <ShieldCheck className="h-6 w-6 text-[#22D3EE]" aria-hidden="true" />
+          <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#F4F7FF]">
+            Development Philosophy
+          </h2>
+          <p className="text-sm sm:text-base leading-relaxed text-[#9FB0CC]">
+            Every screen should justify its weight. Clear typographic hierarchy, crisp contrast,
+            responsive touch targets, and honest labeling make software trustworthy on first glance
+            and effortless on repeat visits.
+          </p>
         </div>
       </section>
 
       {/* Workflow */}
-      <section className="border-b border-[#1F2D4A] bg-[#070B14] py-20 lg:py-28">
-        <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
-          <Reveal className="max-w-2xl mb-14 space-y-3">
-            <p className="text-xs font-medium tracking-[0.2em] uppercase text-[#E2B96F]">
-              Project Workflow
-            </p>
-            <h2 className="font-editorial text-4xl sm:text-5xl font-medium text-[#F3F6FB]">
-              From Initial Brief to Launch
-            </h2>
-          </Reveal>
+      <section className="space-y-10">
+        <div className="space-y-3">
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#22D3EE]">Workflow</p>
+          <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#F4F7FF]">
+            From concept discovery to production launch.
+          </h2>
+        </div>
 
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {WORKFLOW.map((stage) => (
-              <Reveal key={stage.step} className="border-t border-[#1F2D4A] pt-6 space-y-3">
-                <span className="font-mono text-xs text-[#E2B96F]">{stage.step}</span>
-                <h3 className="font-editorial text-2xl font-medium text-[#F3F6FB]">
-                  {stage.title}
-                </h3>
-                <p className="text-sm leading-relaxed text-[#A9B7CF]">{stage.body}</p>
-              </Reveal>
-            ))}
-          </div>
-
-          <div className="mt-16 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 border-t border-[#1F2D4A] pt-10">
-            <div>
-              <h3 className="font-editorial text-3xl font-medium text-[#F3F6FB]">
-                Have a project in mind?
-              </h3>
-              <p className="mt-1 text-sm text-[#A9B7CF]">
-                Start with a concept template or request a tailored quote.
-              </p>
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
+          {DEVELOPMENT_PROCESS.map((p) => (
+            <div
+              key={p.step}
+              className="rounded-2xl border border-[#1E2A4A] bg-[#0B1022] p-6 space-y-3"
+            >
+              <span className="font-mono text-xl font-semibold tabular-nums nx-gradient-text">
+                {p.step}
+              </span>
+              <h3 className="font-display text-lg font-semibold text-[#F4F7FF]">{p.title}</h3>
+              <p className="text-sm leading-relaxed text-[#9FB0CC]">{p.description}</p>
             </div>
-            <div className="flex flex-wrap gap-3">
-              <Link
-                to="/templates"
-                className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-[#293A5E] px-6 text-sm text-[#F3F6FB] hover:border-[#E2B96F] hover:text-[#E2B96F] transition-colors"
-              >
-                Explore Templates
-              </Link>
-              <Link
-                to="/request-quote"
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-[#E2B96F] px-6 text-sm font-medium text-[#070B14] hover:bg-[#F0D194] transition-colors"
-              >
-                <span>Start a Project</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
+          ))}
         </div>
       </section>
-    </>
+
+      {/* Tech Expertise */}
+      <section className="space-y-8">
+        <div className="space-y-3">
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#A78BFA]">
+            Technology Expertise
+          </p>
+          <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#F4F7FF]">
+            Core stack & engineering domains.
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {TECH_STACK_GROUPS.map((g) => (
+            <div
+              key={g.group}
+              className="rounded-2xl border border-[#1E2A4A] bg-[#0B1022] p-6 space-y-3"
+            >
+              <h3 className="font-display text-base font-semibold text-[#F4F7FF]">{g.group}</h3>
+              <ul className="space-y-1.5 text-sm text-[#9FB0CC]">
+                {g.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* CTA */}
+      <div className="rounded-3xl border border-[#1E2A4A] bg-[#0B1022] p-8 sm:p-12 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-2 max-w-xl">
+          <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#F4F7FF]">
+            Have a digital product in mind?
+          </h2>
+          <p className="text-sm text-[#9FB0CC]">
+            Share your requirements and we will reply with a practical technical direction.
+          </p>
+        </div>
+        <Link
+          to="/request-quote"
+          className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl nx-accent-gradient px-7 text-sm font-medium text-white hover:brightness-110 transition-all shrink-0"
+        >
+          <span>Start Your Project</span>
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      </div>
+    </div>
   );
 };

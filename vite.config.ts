@@ -62,6 +62,9 @@ export default defineConfig(() => {
             if (id.includes('@firebase/firestore') || id.includes('firebase/firestore')) {
               return 'vendor-firebase-firestore';
             }
+            if (id.includes('/three/') || id.includes('node_modules/three')) {
+              return 'vendor-three';
+            }
             if (id.includes('framer-motion')) return 'vendor-motion';
             if (id.includes('react-router') || id.includes('react-dom') || id.includes('/react/')) {
               return 'vendor-react';

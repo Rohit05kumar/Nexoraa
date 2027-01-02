@@ -1,41 +1,43 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Cormorant Garamond", Georgia, Cambria, serif;
+  --font-display: "Outfit", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-obsidian: #070B14;
-  --color-charcoal: #0C1220;
-  --color-surface: #101728;
-  --color-elevated: #162036;
-  --color-hairline: #1F2D4A;
-  --color-ivory: #F3F6FB;
-  --color-sand: #A9B7CF;
-  --color-muted: #7687A6;
-  --color-gold: #E2B96F;
-  --color-gold-hover: #F0D194;
-  --color-gold-dim: #B58F4B;
+  --color-obsidian: #050814;
+  --color-navy: #070B1A;
+  --color-surface: #0B1022;
+  --color-elevated: #111936;
+  --color-hairline: #1E2A4A;
+  --color-pearl: #F4F7FF;
+  --color-silver: #9FB0CC;
+  --color-muted: #6F82A6;
+  --color-violet: #8B5CF6;
+  --color-violet-deep: #7C3AED;
+  --color-royal: #3B82F6;
+  --color-royal-deep: #2563EB;
+  --color-cyan: #22D3EE;
 }
 
 @layer base {
   html {
-    background-color: #070B14;
-    color: #F3F6FB;
+    background-color: #050814;
+    color: #F4F7FF;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    scroll-padding-top: 68px;
+    scroll-padding-top: 72px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   body {
     overflow-x: hidden;
-    background-color: #070B14;
-    color: #F3F6FB;
+    background-color: #050814;
+    color: #F4F7FF;
   }
 
-  h1, h2, h3, .font-editorial {
+  h1, h2, h3, .font-display {
     font-family: var(--font-display);
   }
 
@@ -44,7 +46,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid #E2B96F;
+    outline: 2px solid #22D3EE;
     outline-offset: 2px;
   }
 
@@ -53,14 +55,14 @@
     height: 8px;
   }
   ::-webkit-scrollbar-track {
-    background: #070B14;
+    background: #050814;
   }
   ::-webkit-scrollbar-thumb {
-    background: #1F2D4A;
+    background: #1E2A4A;
     border-radius: 4px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #344A75;
+    background: #334678;
   }
 }
 
@@ -68,17 +70,86 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Smooth GPU-composited 3D wordmark rotation & shimmer */
-@keyframes nexoraWordmark3D {
+/* Restraint-first studio gradient text */
+.nx-gradient-text {
+  background: linear-gradient(108deg, #F4F7FF 0%, #A78BFA 42%, #60A5FA 76%, #22D3EE 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.nx-accent-gradient {
+  background: linear-gradient(135deg, #7C3AED 0%, #2563EB 58%, #0891B2 100%);
+}
+
+/* Subtle architectural grid background (pure CSS, zero JS cost) */
+.nx-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(30, 42, 74, 0.28) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 42, 74, 0.28) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Slow compositor-only ambient aura drift */
+@keyframes nxAuraDrift {
   0%, 100% {
-    transform: perspective(900px) rotateX(8deg) rotateY(-12deg) translateY(0px);
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.72;
   }
   50% {
-    transform: perspective(900px) rotateX(-5deg) rotateY(12deg) translateY(-4px);
+    transform: translate3d(2%, -2%, 0) scale(1.06);
+    opacity: 0.92;
   }
 }
 
-@keyframes nexoraGoldSheen {
+.nx-aura-drift {
+  animation: nxAuraDrift 14s ease-in-out infinite;
+}
+
+@keyframes nxFloatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+.nx-float-slow {
+  animation: nxFloatSlow 6s ease-in-out infinite;
+}
+
+@keyframes nxCubeSpin {
+  0% {
+    transform: rotateX(-14deg) rotateY(0deg);
+  }
+  50% {
+    transform: rotateX(-6deg) rotateY(180deg);
+  }
+  100% {
+    transform: rotateX(-14deg) rotateY(360deg);
+  }
+}
+
+.nx-cube-spin {
+  animation: nxCubeSpin 26s linear infinite;
+}
+
+@keyframes nxOrbitSpin {
+  0% {
+    transform: rotateZ(0deg);
+  }
+  100% {
+    transform: rotateZ(360deg);
+  }
+}
+
+.nx-orbit-spin {
+  animation: nxOrbitSpin 28s linear infinite;
+}
+
+/* Subtle metallic cyan/violet sheen for 3D wordmarks */
+@keyframes nxSheen {
   0% {
     background-position: -180% 50%;
   }
@@ -88,71 +159,19 @@
 }
 
 .nexora-wordmark-3d {
-  animation: nexoraWordmark3D 7.5s ease-in-out infinite;
   transform-style: preserve-3d;
 }
 
 .nexora-gold-face {
-  background: linear-gradient(
-    110deg,
-    #B58F4B 0%,
-    #E2B96F 24%,
-    #FFF3D4 46%,
-    #E2B96F 64%,
-    #94713A 100%
-  );
+  background: linear-gradient(110deg, #93C5FD 0%, #C4B5FD 32%, #FFFFFF 52%, #67E8F9 72%, #818CF8 100%);
   background-size: 240% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: nexoraGoldSheen 5.2s linear infinite;
+  animation: nxSheen 6s linear infinite;
 }
 
-/* Gentle compositor-only floating for orbiting 3D faces */
-@keyframes nexoraFloatA {
-  0%, 100% {
-    translate: 0 0px;
-  }
-  50% {
-    translate: 0 -8px;
-  }
-}
-
-@keyframes nexoraFloatB {
-  0%, 100% {
-    translate: 0 0px;
-  }
-  50% {
-    translate: 0 8px;
-  }
-}
-
-.nexora-float-a {
-  animation: nexoraFloatA 5.2s ease-in-out infinite;
-}
-
-.nexora-float-b {
-  animation: nexoraFloatB 6.1s ease-in-out infinite;
-}
-
-/* Smooth GPU-composited slow 3D cube orbit */
-@keyframes nexoraCubeSpin {
-  0% {
-    transform: rotateX(-12deg) rotateY(0deg);
-  }
-  50% {
-    transform: rotateX(-6deg) rotateY(180deg);
-  }
-  100% {
-    transform: rotateX(-12deg) rotateY(360deg);
-  }
-}
-
-.nexora-cube-spin {
-  animation: nexoraCubeSpin 22s linear infinite;
-}
-
-/* Reduced motion preference */
+/* Keep smooth reduced motion globally */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

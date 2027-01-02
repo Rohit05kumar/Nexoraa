@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -18,6 +18,12 @@ import {
   Upload,
   Check,
   Database,
+  Search,
+  Wrench,
+  CreditCard,
+  MessageSquareQuote,
+  HelpCircle,
+  Home,
 } from 'lucide-react';
 import { PageSEO } from '../components/PageSEO';
 import { useStore } from '../context/StoreContext';
@@ -30,20 +36,38 @@ import {
   TemplateCategoryGroup,
   EnquiryStatus,
 } from '../types';
+import {
+  ServicesAdminTab,
+  PricingAdminTab,
+  TestimonialsAdminTab,
+  FaqsAdminTab,
+  HomepageAdminTab,
+} from '../components/admin/StudioCmsTabs';
 
 type AdminTab =
   | 'dashboard'
   | 'projects'
   | 'templates'
   | 'enquiries'
+  | 'services'
+  | 'pricing'
+  | 'testimonials'
+  | 'faqs'
+  | 'homepage'
   | 'admins'
   | 'settings'
   | 'firebase';
 
 const PROJECT_CATEGORIES: ProjectCategory[] = [
+  'Business Websites',
+  'E-commerce',
+  'SaaS Platforms',
+  'AI Applications',
+  'Mobile Applications',
+  'Dashboards',
+  'Experimental Projects',
   'Restaurants',
   'Business',
-  'E-commerce',
   'Portfolio',
   'Creative',
   'Landing Pages',
@@ -67,23 +91,17 @@ function toSlug(value: string): string {
     .replace(/^-|-$/g, '');
 }
 
-const STORAGE_RULES_SNIPPET = `rules_version = '2';
-service firebase.storage {
-  match /b/{bucket}/o {
-    match /{folder}/{fileName} {
-      allow read: if folder in ['projects', 'templates'];
-      allow write: if folder in ['projects', 'templates']
-        && request.auth != null
-        && request.auth.token.email_verified == true
-        && (
-          request.auth.token.email == '${FIREBASE_META.bootstrappedOwnerEmail}'
-          || firestore.exists(/databases/${FIREBASE_META.databaseId}/documents/adminUsers/$(request.auth.uid))
-        )
-        && request.resource.size < 5 * 1024 * 1024
-        && request.resource.contentType.matches('image/(jpeg|png|webp|avif)');
-    }
-  }
-}`;
+function splitCsvOrLines(raw: string): string[] {
+  return raw
+    .split(/[\n,]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+const inputCls =
+  'min-h-[42px] w-full rounded-lg border border-[#1E2A4A] bg-[#050814] px-3.5 py-2 text-sm text-[#F4F7FF] placeholder:text-[#5C6F94] focus:border-[#22D3EE] focus:outline-none';
+const textAreaCls =
+  'w-full rounded-lg border border-[#1E2A4A] bg-[#050814] px-3.5 py-2.5 text-sm text-[#F4F7FF] placeholder:text-[#5C6F94] focus:border-[#22D3EE] focus:outline-none';
 
 export const AdminPage: React.FC = () => {
   const {
@@ -118,21 +136,29 @@ export const AdminPage: React.FC = () => {
   const [authError, setAuthError] = useState<string | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
 
+  // Enquiries search & filter
+  const [enqSearch, setEnqSearch] = useState('');
+  const [enqStatusFilter, setEnqStatusFilter] = useState<'All' | EnquiryStatus>('All');
+
   // Project editor state
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [projectFormOpen, setProjectFormOpen] = useState(false);
   const [pTitle, setPTitle] = useState('');
-  const [pCategory, setPCategory] = useState<ProjectCategory>('Business');
+  const [pCategory, setPCategory] = useState<ProjectCategory>('Business Websites');
   const [pSummary, setPSummary] = useState('');
   const [pDescription, setPDescription] = useState('');
   const [pThumb, setPThumb] = useState('');
   const [pDemoUrl, setPDemoUrl] = useState('');
+  const [pFeatures, setPFeatures] = useState('');
+  const [pTech, setPTech] = useState('');
+  const [pProblem, setPProblem] = useState('');
+  const [pSolution, setPSolution] = useState('');
+  const [pResults, setPResults] = useState('');
   const [pFeatured, setPFeatured] = useState(false);
   const [pIsDemo, setPIsDemo] = useState(true);
   const [pPublished, setPPublished] = useState(true);
   const [pBusy, setPBusy] = useState(false);
   const [pMsg, setPMsg] = useState<string | null>(null);
-  const [pTableError, setPTableError] = useState<string | null>(null);
 
   // Template editor state
   const [editingTemplate, setEditingTemplate] = useState<WebsiteTemplate | null>(null);
@@ -146,7 +172,6 @@ export const AdminPage: React.FC = () => {
   const [tActive, setTActive] = useState(true);
   const [tBusy, setTBusy] = useState(false);
   const [tMsg, setTMsg] = useState<string | null>(null);
-  const [tTableError, setTTableError] = useState<string | null>(null);
 
   // Admin Users form state
   const [aUid, setAUid] = useState('');
@@ -163,10 +188,14 @@ export const AdminPage: React.FC = () => {
   const [sWhatsapp, setSWhatsapp] = useState(siteSettings.whatsappNumber);
   const [sLocation, setSLocation] = useState(siteSettings.location);
   const [sUrl, setSUrl] = useState(siteSettings.siteUrl);
+  const [sInstagram, setSInstagram] = useState(siteSettings.instagramUrl || '');
+  const [sLinkedin, setSLinkedin] = useState(siteSettings.linkedinUrl || '');
+  const [sGithub, setSGithub] = useState(siteSettings.githubUrl || '');
+  const [sX, setSX] = useState(siteSettings.xUrl || '');
   const [sBusy, setSBusy] = useState(false);
   const [sMsg, setSMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
-  // Seed action state
+  // Seed state
   const [seedBusy, setSeedBusy] = useState(false);
   const [seedMsg, setSeedMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
@@ -177,7 +206,26 @@ export const AdminPage: React.FC = () => {
     setSWhatsapp(siteSettings.whatsappNumber);
     setSLocation(siteSettings.location);
     setSUrl(siteSettings.siteUrl);
+    setSInstagram(siteSettings.instagramUrl || '');
+    setSLinkedin(siteSettings.linkedinUrl || '');
+    setSGithub(siteSettings.githubUrl || '');
+    setSX(siteSettings.xUrl || '');
   }, [siteSettings]);
+
+  const filteredEnquiries = useMemo(() => {
+    const q = enqSearch.trim().toLowerCase();
+    return enquiries.filter((e) => {
+      const matchStatus = enqStatusFilter === 'All' || e.status === enqStatusFilter;
+      const matchQuery =
+        !q ||
+        e.fullName.toLowerCase().includes(q) ||
+        e.businessName.toLowerCase().includes(q) ||
+        e.email.toLowerCase().includes(q) ||
+        e.websiteType.toLowerCase().includes(q) ||
+        e.projectDescription.toLowerCase().includes(q);
+      return matchStatus && matchQuery;
+    });
+  }, [enquiries, enqSearch, enqStatusFilter]);
 
   const canAccessPanel = Boolean(user && isAdmin);
 
@@ -195,17 +243,22 @@ export const AdminPage: React.FC = () => {
     const res = await seedInitialContent();
     setSeedBusy(false);
     if (res.error) setSeedMsg({ type: 'err', text: res.error });
-    else setSeedMsg({ type: 'ok', text: res.summary || 'Starter content synced to Firestore.' });
+    else setSeedMsg({ type: 'ok', text: res.summary || 'Starter CMS content synced.' });
   };
 
   const openNewProject = () => {
     setEditingProject(null);
     setPTitle('');
-    setPCategory('Business');
+    setPCategory('Business Websites');
     setPSummary('');
     setPDescription('');
     setPThumb('');
     setPDemoUrl('');
+    setPFeatures('');
+    setPTech('');
+    setPProblem('');
+    setPSolution('');
+    setPResults('');
     setPFeatured(false);
     setPIsDemo(true);
     setPPublished(true);
@@ -221,6 +274,11 @@ export const AdminPage: React.FC = () => {
     setPDescription(proj.description);
     setPThumb(proj.thumbnailUrl);
     setPDemoUrl(proj.liveDemoUrl);
+    setPFeatures((proj.features || []).join('\n'));
+    setPTech((proj.technologies || []).join(', '));
+    setPProblem(proj.problem || '');
+    setPSolution(proj.solution || '');
+    setPResults(proj.results || '');
     setPFeatured(proj.isFeatured);
     setPIsDemo(proj.isDemoConcept);
     setPPublished(proj.isPublished !== false);
@@ -246,59 +304,41 @@ export const AdminPage: React.FC = () => {
       return;
     }
     if (pThumb.trim() && !isValidSafeUrl(pThumb.trim())) {
-      setPMsg('Thumbnail URL must start with https:// or a local /path.');
+      setPMsg('Thumbnail URL must start with https:// or /path.');
       return;
     }
     if (pDemoUrl.trim() && !isValidSafeUrl(pDemoUrl.trim())) {
-      setPMsg('Live Demo URL must start with https:// or a local /path.');
+      setPMsg('Live Demo URL must start with https:// or /path.');
       return;
     }
     setPBusy(true);
     setPMsg(null);
-    const slug = editingProject?.slug || `${toSlug(pTitle)}-${Date.now().toString().slice(-4)}`;
+    const payload = {
+      slug: editingProject?.slug || toSlug(pTitle),
+      title: pTitle.trim(),
+      category: pCategory,
+      summary: pSummary.trim(),
+      description: pDescription.trim() || pSummary.trim(),
+      thumbnailUrl: pThumb.trim(),
+      liveDemoUrl: pDemoUrl.trim(),
+      features: pFeatures
+        .split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean),
+      technologies: splitCsvOrLines(pTech),
+      problem: pProblem.trim(),
+      solution: pSolution.trim(),
+      results: pResults.trim(),
+      isFeatured: pFeatured,
+      isDemoConcept: pIsDemo,
+      isPublished: pPublished,
+    };
     const res = editingProject
-      ? await updateProject(editingProject.id, {
-          title: pTitle.trim(),
-          category: pCategory,
-          summary: pSummary.trim(),
-          description: pDescription.trim() || pSummary.trim(),
-          thumbnailUrl: pThumb.trim(),
-          liveDemoUrl: pDemoUrl.trim(),
-          isFeatured: pFeatured,
-          isDemoConcept: pIsDemo,
-          isPublished: pPublished,
-        })
-      : await addProject({
-          slug,
-          title: pTitle.trim(),
-          category: pCategory,
-          summary: pSummary.trim(),
-          description: pDescription.trim() || pSummary.trim(),
-          thumbnailUrl: pThumb.trim(),
-          liveDemoUrl: pDemoUrl.trim(),
-          features: ['Responsive layout', 'Tailored typography', 'Direct enquiry CTA'],
-          isFeatured: pFeatured,
-          isDemoConcept: pIsDemo,
-          isPublished: pPublished,
-        });
+      ? await updateProject(editingProject.id, payload)
+      : await addProject(payload);
     setPBusy(false);
-    if (res.error) {
-      setPMsg(res.error);
-      return;
-    }
-    setProjectFormOpen(false);
-  };
-
-  const handleTogglePublish = async (proj: Project) => {
-    setPTableError(null);
-    const res = await updateProject(proj.id, { isPublished: !proj.isPublished });
-    if (res.error) setPTableError(res.error);
-  };
-
-  const handleDeleteProject = async (id: string) => {
-    setPTableError(null);
-    const res = await deleteProject(id);
-    if (res.error) setPTableError(res.error);
+    if (res.error) setPMsg(res.error);
+    else setProjectFormOpen(false);
   };
 
   const openNewTemplate = () => {
@@ -344,92 +384,54 @@ export const AdminPage: React.FC = () => {
       setTMsg('Name, subcategory, and description are required.');
       return;
     }
-    if (tImage.trim() && !isValidSafeUrl(tImage.trim())) {
-      setTMsg('Image URL must start with https:// or a local /path.');
-      return;
-    }
-    if (tPreviewUrl.trim() && !isValidSafeUrl(tPreviewUrl.trim())) {
-      setTMsg('Preview URL must start with https:// or a local /path.');
-      return;
-    }
     setTBusy(true);
     setTMsg(null);
     const slug = editingTemplate?.slug || toSlug(tName);
+    const payload = {
+      slug,
+      name: tName.trim(),
+      categoryGroup: tGroup,
+      subCategory: tSub.trim(),
+      shortDescription: tDesc.trim(),
+      previewImageUrl: tImage.trim(),
+      previewUrl: tPreviewUrl.trim() || `/templates/${slug}/preview`,
+      themePalette: editingTemplate?.themePalette || {
+        bg: '#050814',
+        surface: '#0B1022',
+        accent: '#8B5CF6',
+        ink: '#F4F7FF',
+      },
+      features: editingTemplate?.features || ['Responsive layout', 'Modern UI'],
+      layoutStyle: editingTemplate?.layoutStyle || 'corporate',
+      isActive: tActive,
+    };
     const res = editingTemplate
-      ? await updateTemplate(editingTemplate.id, {
-          name: tName.trim(),
-          categoryGroup: tGroup,
-          subCategory: tSub.trim(),
-          shortDescription: tDesc.trim(),
-          previewImageUrl: tImage.trim(),
-          previewUrl: tPreviewUrl.trim() || `/templates/${slug}/preview`,
-          isActive: tActive,
-        })
-      : await addTemplate({
-          slug,
-          name: tName.trim(),
-          categoryGroup: tGroup,
-          subCategory: tSub.trim(),
-          shortDescription: tDesc.trim(),
-          previewImageUrl: tImage.trim(),
-          previewUrl: tPreviewUrl.trim() || `/templates/${slug}/preview`,
-          themePalette: { bg: '#0C1220', surface: '#1A1A1E', accent: '#E2B96F', ink: '#F3F6FB' },
-          isActive: tActive,
-          features: ['Responsive layout', 'Tailored visual system', 'Enquiry integration'],
-          layoutStyle: 'corporate',
-        });
+      ? await updateTemplate(editingTemplate.id, payload)
+      : await addTemplate(payload);
     setTBusy(false);
-    if (res.error) {
-      setTMsg(res.error);
-      return;
-    }
-    setTemplateFormOpen(false);
-  };
-
-  const handleToggleTemplateActive = async (tpl: WebsiteTemplate) => {
-    setTTableError(null);
-    const res = await updateTemplate(tpl.id, { isActive: !tpl.isActive });
-    if (res.error) setTTableError(res.error);
-  };
-
-  const handleDeleteTemplate = async (id: string) => {
-    setTTableError(null);
-    const res = await deleteTemplate(id);
-    if (res.error) setTTableError(res.error);
+    if (res.error) setTMsg(res.error);
+    else setTemplateFormOpen(false);
   };
 
   const handleAddAdmin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setAMsg(null);
     setABusy(true);
-    const res = await addAdminUser({
-      uid: aUid,
-      email: aEmail,
-      displayName: aDisplayName,
-      role: aRole,
-    });
-    setABusy(false);
-    if (res.error) {
-      setAMsg({ type: 'err', text: res.error });
-      return;
-    }
-    setAUid('');
-    setAEmail('');
-    setADisplayName('');
-    setARole('admin');
-    setAMsg({ type: 'ok', text: 'Authorized administrator added to Firestore.' });
-  };
-
-  const handleDeleteAdmin = async (uid: string) => {
     setAMsg(null);
-    const res = await deleteAdminUser(uid);
+    const res = await addAdminUser({ uid: aUid, email: aEmail, displayName: aDisplayName, role: aRole });
+    setABusy(false);
     if (res.error) setAMsg({ type: 'err', text: res.error });
+    else {
+      setAMsg({ type: 'ok', text: `Authorized ${aEmail}.` });
+      setAUid('');
+      setAEmail('');
+      setADisplayName('');
+    }
   };
 
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSMsg(null);
     setSBusy(true);
+    setSMsg(null);
     const res = await saveSiteSettings({
       brandName: sBrand,
       tagline: sTagline,
@@ -437,1077 +439,511 @@ export const AdminPage: React.FC = () => {
       whatsappNumber: sWhatsapp,
       location: sLocation,
       siteUrl: sUrl,
+      instagramUrl: sInstagram,
+      linkedinUrl: sLinkedin,
+      githubUrl: sGithub,
+      xUrl: sX,
     });
     setSBusy(false);
-    if (res.error) {
-      setSMsg({ type: 'err', text: res.error });
-      return;
-    }
-    setSMsg({ type: 'ok', text: 'Studio settings saved to Firestore.' });
+    if (res.error) setSMsg({ type: 'err', text: res.error });
+    else setSMsg({ type: 'ok', text: 'Studio settings updated.' });
   };
 
+  // Auth loading
   if (authLoading) {
     return (
-      <section className="min-h-screen flex items-center justify-center bg-[#070B14] px-5 text-sm text-[#A9B7CF]">
-        Verifying Firebase session...
-      </section>
+      <div className="min-h-screen flex items-center justify-center bg-[#050814] font-mono text-xs uppercase tracking-[0.2em] text-[#22D3EE]">
+        Verifying Session...
+      </div>
     );
   }
 
-  /* -------------------------------------------------------------
-     GATE VIEW: Firebase Google Sign-In
-  ------------------------------------------------------------- */
+  // Protected Login Screen
   if (!canAccessPanel) {
     return (
-      <>
-        <PageSEO
-          title="Studio Admin — Sign In"
-          description="Private NEXORA administration portal protected by Firebase Authentication."
-        />
-        <section className="min-h-screen flex items-center justify-center bg-[#070B14] px-5 py-16">
-          <div className="w-full max-w-[500px]">
-            <div className="rounded-xl border border-[#1F2D4A] bg-[#0C1220] p-7 sm:p-10 space-y-6">
-              <div className="space-y-2">
-                <p className="text-xs font-medium tracking-[0.2em] uppercase text-[#E2B96F]">
-                  Private Workspace
-                </p>
-                <h1 className="font-editorial text-4xl font-medium text-[#F3F6FB]">
-                  NEXORA Admin
-                </h1>
-              </div>
-
-              <p className="text-sm leading-relaxed text-[#A9B7CF]">
-                Sign in with an authorized Google account verified in{' '}
-                <code className="font-mono text-xs text-[#E2B96F]">adminUsers</code> to manage
-                projects, templates, studio settings, and private client enquiries.
-              </p>
-
-              {authError && (
-                <div
-                  role="alert"
-                  className="flex items-start gap-2.5 rounded-lg border border-red-500/40 bg-red-950/30 p-3.5 text-xs text-red-200"
-                >
-                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
-                  <span>{authError}</span>
-                </div>
-              )}
-
-              <button
-                type="button"
-                onClick={handleGoogleSignIn}
-                disabled={authBusy}
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-3 rounded-md bg-[#E2B96F] px-6 text-sm font-medium text-[#070B14] hover:bg-[#F0D194] disabled:opacity-60 transition-colors cursor-pointer"
-              >
-                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                <span>{authBusy ? 'Signing In...' : 'Continue with Google'}</span>
-              </button>
-
-              <div className="border-t border-[#1F2D4A] pt-4 text-center">
-                <Link to="/" className="text-xs text-[#7687A6] hover:text-[#F3F6FB] transition-colors">
-                  ← Return to public site
-                </Link>
-              </div>
-            </div>
+      <div className="min-h-screen flex items-center justify-center bg-[#050814] px-5 py-16 text-[#F4F7FF]">
+        <PageSEO title="Private Studio Admin" description="Protected studio administration console." />
+        <div className="w-full max-w-[440px] rounded-3xl border border-[#1E2A4A] bg-[#0B1022] p-8 sm:p-10 space-y-6 text-center shadow-[0_24px_80px_rgba(5,8,20,0.85)]">
+          <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[#8B5CF6]/15 text-[#A78BFA]">
+            <ShieldCheck className="h-6 w-6" aria-hidden="true" />
           </div>
-        </section>
-      </>
+          <div className="space-y-2">
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#22D3EE]">
+              NEXORA Private Console
+            </p>
+            <h1 className="font-display text-3xl font-semibold">Admin Access Only</h1>
+            <p className="text-xs leading-relaxed text-[#9FB0CC]">
+              Sign in with an authorized, verified Google account to manage portfolio projects,
+              services, pricing, FAQs, homepage content, and incoming enquiries.
+            </p>
+          </div>
+          {authError && (
+            <div className="flex items-start gap-2.5 rounded-xl border border-red-500/40 bg-red-950/35 p-3.5 text-left text-xs text-red-200">
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+              <span>{authError}</span>
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={handleGoogleSignIn}
+            disabled={authBusy}
+            className="flex min-h-[48px] w-full items-center justify-center rounded-xl nx-accent-gradient px-6 text-sm font-medium text-white hover:brightness-110 disabled:opacity-60 transition-all cursor-pointer"
+          >
+            {authBusy ? 'Authenticating...' : 'Sign in with Google'}
+          </button>
+          <Link to="/" className="inline-block text-xs text-[#6F82A6] hover:text-[#22D3EE] transition-colors">
+            ← Return to Public Site
+          </Link>
+        </div>
+      </div>
     );
   }
 
-  /* -------------------------------------------------------------
-     AUTHENTICATED ADMIN WORKSPACE
-  ------------------------------------------------------------- */
-  const navItems: Array<{
-    id: AdminTab;
-    label: string;
-    icon: React.ComponentType<{ className?: string }>;
-  }> = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'projects', label: 'Projects', icon: FolderKanban },
-    { id: 'templates', label: 'Templates', icon: LayoutTemplate },
-    { id: 'enquiries', label: 'Enquiries', icon: Inbox },
+  const NAV_ITEMS: Array<{ id: AdminTab; label: string; icon: React.FC<{ className?: string }> }> = [
+    { id: 'dashboard', label: 'Overview', icon: LayoutDashboard },
+    { id: 'enquiries', label: `Enquiries (${enquiries.length})`, icon: Inbox },
+    { id: 'projects', label: `Projects (${projects.length})`, icon: FolderKanban },
+    { id: 'templates', label: `Templates (${templates.length})`, icon: LayoutTemplate },
+    { id: 'services', label: 'Services', icon: Wrench },
+    { id: 'pricing', label: 'Pricing', icon: CreditCard },
+    { id: 'testimonials', label: 'Testimonials', icon: MessageSquareQuote },
+    { id: 'faqs', label: 'FAQs', icon: HelpCircle },
+    { id: 'homepage', label: 'Homepage', icon: Home },
+    { id: 'settings', label: 'Studio Info', icon: Settings },
     { id: 'admins', label: 'Admin Users', icon: Users },
-    { id: 'settings', label: 'Site Settings', icon: Settings },
-    { id: 'firebase', label: 'Firebase', icon: ShieldCheck },
+    { id: 'firebase', label: 'Database Sync', icon: Database },
   ];
 
-  const inputClass =
-    'min-h-[42px] w-full rounded-md border border-[#1F2D4A] bg-[#070B14] px-3.5 text-sm text-[#F3F6FB] placeholder:text-[#6E685F] focus:border-[#E2B96F] focus:outline-none';
-
-  const needsSeed = !hasFirestoreProjects || !hasFirestoreTemplates;
+  const newLeadsCount = enquiries.filter((e) => e.status === 'New').length;
 
   return (
-    <>
-      <PageSEO
-        title="Admin Dashboard — NEXORA"
-        description="Manage NEXORA portfolio projects, website templates, studio settings, and incoming client enquiries."
-      />
+    <div className="min-h-screen bg-[#050814] text-[#F4F7FF] flex flex-col lg:flex-row">
+      <PageSEO title="NEXORA Admin Console" description="Private studio content and lead management." />
 
-      <div className="min-h-screen bg-[#070B14]">
-        {/* Standalone Portal Top Bar */}
-        <header className="border-b border-[#1F2D4A] bg-[#0C1220]">
-          <div className="mx-auto flex h-[64px] max-w-[1380px] items-center justify-between gap-4 px-5 sm:px-8">
-            <div className="flex items-center gap-3 min-w-0">
-              <span className="font-editorial text-xl font-semibold tracking-[0.2em] text-[#F3F6FB] whitespace-nowrap">
-                {siteSettings.brandName}
-              </span>
-              <span aria-hidden="true" className="text-[#344A75]">|</span>
-              <span className="text-xs text-[#E2B96F] truncate">Private Admin</span>
-            </div>
-            <div className="flex items-center gap-3 shrink-0">
+      {/* Sidebar */}
+      <aside className="lg:w-[250px] shrink-0 border-b lg:border-b-0 lg:border-r border-[#1E2A4A] bg-[#070B1A] flex flex-col">
+        <div className="flex items-center justify-between px-5 py-5 border-b border-[#1E2A4A]">
+          <Link to="/" className="font-display text-lg font-semibold tracking-[0.2em] text-[#F4F7FF]">
+            {siteSettings.brandName}
+          </Link>
+          <span className="font-mono text-[10px] uppercase text-[#22D3EE]">CMS</span>
+        </div>
+
+        <nav className="flex lg:flex-col gap-1 overflow-x-auto p-3 flex-1">
+          {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
+            const active = activeTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setActiveTab(id)}
+                className={`flex items-center gap-2.5 rounded-lg px-3.5 py-2.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-[#111936] text-[#F4F7FF] border border-[#8B5CF6]/50'
+                    : 'text-[#9FB0CC] hover:bg-[#0B1022] hover:text-[#F4F7FF] border border-transparent'
+                }`}
+              >
+                <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-[#22D3EE]' : 'text-[#6F82A6]'}`} />
+                <span>{label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="p-4 border-t border-[#1E2A4A] flex items-center justify-between gap-2 text-xs">
+          <div className="min-w-0">
+            <p className="truncate font-medium text-[#F4F7FF]">{user?.email}</p>
+            <p className="font-mono text-[10px] text-[#22D3EE]">Verified Admin</p>
+          </div>
+          <button
+            type="button"
+            onClick={signOutAdmin}
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#1E2A4A] text-[#9FB0CC] hover:border-red-500/60 hover:text-red-300 cursor-pointer"
+            aria-label="Sign out"
+          >
+            <LogOut className="h-4 w-4" />
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Workspace */}
+      <main className="flex-1 overflow-y-auto p-5 sm:p-8 lg:p-10 max-w-[1200px]">
+        {activeTab === 'dashboard' && (
+          <div className="space-y-8">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h1 className="font-display text-3xl font-semibold text-[#F4F7FF]">Studio Overview</h1>
+                <p className="text-xs text-[#9FB0CC] mt-1">
+                  Real-time records synced with Firebase Firestore.
+                </p>
+              </div>
               <Link
                 to="/"
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-[#1F2D4A] px-3 text-xs text-[#A9B7CF] hover:text-[#F3F6FB] hover:border-[#344A75] transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#1E2A4A] bg-[#0B1022] px-4 py-2 text-xs text-[#F4F7FF] hover:border-[#22D3EE]"
               >
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">View Public Site</span>
+                <span>View Public Site</span>
+                <ExternalLink className="h-3.5 w-3.5" />
               </Link>
-              <button
-                type="button"
-                onClick={() => signOutAdmin()}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-[#293A5E] px-3 text-xs text-[#A9B7CF] hover:text-[#F3F6FB] hover:border-[#E2B96F] transition-colors cursor-pointer whitespace-nowrap"
-              >
-                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Sign Out</span>
-              </button>
-            </div>
-          </div>
-        </header>
-
-        <div className="mx-auto max-w-[1380px] px-5 sm:px-8 py-8 lg:py-10">
-          {/* Header Row */}
-          <div className="border-b border-[#1F2D4A] pb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#E2B96F]">
-                {user?.email}
-              </p>
-              <h1 className="mt-1 font-editorial text-3xl sm:text-4xl font-medium text-[#F3F6FB]">
-                Studio Administration
-              </h1>
             </div>
 
-            {needsSeed && (
-              <button
-                type="button"
-                onClick={handleSeed}
-                disabled={seedBusy}
-                className="inline-flex min-h-[40px] items-center gap-2 rounded-md border border-[#E2B96F]/50 bg-[#1A1814] px-4 text-xs font-medium text-[#E2B96F] hover:bg-[#E2B96F] hover:text-[#070B14] disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap"
-              >
-                <Database className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{seedBusy ? 'Syncing...' : 'Seed Starter Data to Firestore'}</span>
-              </button>
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+              {[
+                { label: 'Total Enquiries', value: enquiries.length },
+                { label: 'New Leads', value: newLeadsCount },
+                { label: 'Projects', value: projects.length },
+                { label: 'Templates', value: templates.length },
+              ].map((stat) => (
+                <div key={stat.label} className="rounded-2xl border border-[#1E2A4A] bg-[#0B1022] p-5 space-y-2">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#6F82A6]">
+                    {stat.label}
+                  </p>
+                  <p className="font-display text-3xl font-semibold tabular-nums text-[#F4F7FF]">
+                    {stat.value}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {(!hasFirestoreProjects || !hasFirestoreTemplates) && (
+              <div className="rounded-2xl border border-[#8B5CF6]/45 bg-[#111936]/70 p-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="space-y-1">
+                  <p className="text-sm font-medium text-[#F4F7FF]">
+                    Sync default studio content to Firestore
+                  </p>
+                  <p className="text-xs text-[#9FB0CC]">
+                    One click seeds starter projects, templates, 10 services, pricing packages, FAQs, and homepage copy so every item is editable directly.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleSeed}
+                  disabled={seedBusy}
+                  className="inline-flex min-h-[42px] shrink-0 items-center justify-center rounded-lg nx-accent-gradient px-5 text-xs font-medium text-white cursor-pointer disabled:opacity-60"
+                >
+                  {seedBusy ? 'Syncing...' : 'Sync Starter Data'}
+                </button>
+              </div>
+            )}
+            {seedMsg && (
+              <div className={`rounded-lg border px-4 py-3 text-xs ${seedMsg.type === 'ok' ? 'border-[#22D3EE]/40 bg-[#22D3EE]/10 text-[#67E8F9]' : 'border-red-500/40 bg-red-950/35 text-red-200'}`}>
+                {seedMsg.text}
+              </div>
             )}
           </div>
+        )}
 
-          {seedMsg && (
-            <div
-              className={`mt-5 flex items-center gap-2.5 rounded-lg border px-4 py-3 text-xs ${
-                seedMsg.type === 'ok'
-                  ? 'border-[#E2B96F]/40 bg-[#1A1814] text-[#D9C7AB]'
-                  : 'border-red-500/40 bg-red-950/30 text-red-200'
-              }`}
-            >
-              {seedMsg.type === 'ok' ? (
-                <Check className="h-4 w-4 text-[#E2B96F] shrink-0" />
-              ) : (
-                <AlertCircle className="h-4 w-4 text-red-400 shrink-0" />
-              )}
-              <span>{seedMsg.text}</span>
+        {activeTab === 'enquiries' && (
+          <div className="space-y-6">
+            <div>
+              <h2 className="font-display text-2xl font-semibold text-[#F4F7FF]">Client Enquiries</h2>
+              <p className="text-xs text-[#9FB0CC] mt-1">Search, filter, update status, or delete incoming project briefs.</p>
             </div>
-          )}
 
-          {/* Horizontal Tab Nav */}
-          <div
-            role="tablist"
-            aria-label="Admin sections"
-            className="mt-6 flex flex-wrap items-center gap-2 border-b border-[#1F2D4A] pb-5"
-          >
-            {navItems.map(({ id, label, icon: Icon }) => {
-              const active = activeTab === id;
-              return (
-                <button
-                  key={id}
-                  role="tab"
-                  type="button"
-                  aria-selected={active}
-                  onClick={() => setActiveTab(id)}
-                  className={`inline-flex min-h-[40px] items-center gap-2 rounded-md px-4 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                    active
-                      ? 'bg-[#E2B96F] text-[#070B14]'
-                      : 'border border-[#1F2D4A] bg-[#101728] text-[#A9B7CF] hover:text-[#F3F6FB]'
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{label}</span>
-                </button>
-              );
-            })}
-          </div>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <div className="relative flex-1">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6F82A6]" />
+                <input
+                  type="search"
+                  value={enqSearch}
+                  onChange={(e) => setEnqSearch(e.target.value)}
+                  placeholder="Search name, email, business, project type..."
+                  className={`${inputCls} pl-10`}
+                />
+              </div>
+              <select
+                value={enqStatusFilter}
+                onChange={(e) => setEnqStatusFilter(e.target.value as 'All' | EnquiryStatus)}
+                className={`${inputCls} sm:w-48`}
+              >
+                <option value="All">All Statuses</option>
+                {ENQUIRY_STATUSES.map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+            </div>
 
-          {/* TAB 1: DASHBOARD */}
-          {activeTab === 'dashboard' && (
-            <div className="mt-8 space-y-10">
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-                {[
-                  {
-                    label: 'Portfolio Projects',
-                    value: projects.length,
-                    sub: `${projects.filter((p) => p.isPublished !== false).length} published`,
-                  },
-                  {
-                    label: 'Website Templates',
-                    value: templates.length,
-                    sub: `${templates.filter((t) => t.isActive).length} active`,
-                  },
-                  {
-                    label: 'Client Enquiries',
-                    value: enquiries.length,
-                    sub: `${enquiries.filter((e) => e.status === 'New').length} new`,
-                  },
-                ].map((stat) => (
-                  <div key={stat.label} className="rounded-xl border border-[#1F2D4A] bg-[#0C1220] p-6">
-                    <p className="text-xs uppercase tracking-[0.14em] text-[#7687A6]">{stat.label}</p>
-                    <p className="mt-2 font-mono text-4xl font-medium tabular-nums text-[#F3F6FB]">
-                      {stat.value}
+            {filteredEnquiries.length === 0 ? (
+              <div className="rounded-2xl border border-[#1E2A4A] bg-[#0B1022] p-10 text-center text-sm text-[#9FB0CC]">
+                No enquiries match the current filter.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {filteredEnquiries.map((enq) => (
+                  <div key={enq.id} className="rounded-2xl border border-[#1E2A4A] bg-[#0B1022] p-5 space-y-3">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="space-y-1">
+                        <h3 className="text-base font-semibold text-[#F4F7FF]">
+                          {enq.fullName}
+                          {enq.businessName ? <span className="text-[#6F82A6] font-normal"> — {enq.businessName}</span> : null}
+                        </h3>
+                        <p className="font-mono text-xs text-[#22D3EE]">
+                          {enq.websiteType} · {enq.budget}
+                          {enq.timeline ? ` · ${enq.timeline}` : ''}
+                        </p>
+                        <p className="text-xs text-[#9FB0CC]">
+                          {enq.email}
+                          {enq.whatsappNumber ? ` · WhatsApp: ${enq.whatsappNumber}` : ''}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <select
+                          value={enq.status}
+                          onChange={(e) => void updateEnquiryStatus(enq.id, e.target.value as EnquiryStatus)}
+                          className="h-9 rounded-lg border border-[#1E2A4A] bg-[#050814] px-3 text-xs text-[#F4F7FF] focus:border-[#22D3EE] focus:outline-none"
+                        >
+                          {ENQUIRY_STATUSES.map((s) => (
+                            <option key={s} value={s}>{s}</option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => void deleteEnquiry(enq.id)}
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#1E2A4A] text-red-400 hover:border-red-500/60 cursor-pointer"
+                          aria-label="Delete enquiry"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                    <p className="text-sm leading-relaxed text-[#C7D3EA]">{enq.projectDescription}</p>
+                    <p className="font-mono text-[10px] text-[#6F82A6]">
+                      Received {new Date(enq.createdAt).toLocaleString()}
                     </p>
-                    <p className="mt-1 text-xs text-[#E2B96F]">{stat.sub}</p>
                   </div>
                 ))}
               </div>
+            )}
+          </div>
+        )}
 
-              <div className="rounded-xl border border-[#1F2D4A] bg-[#0C1220] overflow-hidden">
-                <div className="flex items-center justify-between border-b border-[#1F2D4A] px-6 py-4">
-                  <h2 className="font-editorial text-2xl font-medium text-[#F3F6FB]">
-                    Recent Enquiries
-                  </h2>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('enquiries')}
-                    className="text-xs text-[#E2B96F] hover:text-[#F0D194] cursor-pointer"
-                  >
-                    View All →
-                  </button>
-                </div>
-                {enquiries.length === 0 ? (
-                  <p className="p-8 text-sm text-[#7687A6]">No enquiries received yet.</p>
-                ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-sm">
-                      <thead className="border-b border-[#1F2D4A] text-xs uppercase tracking-[0.12em] text-[#7687A6]">
-                        <tr>
-                          <th className="px-6 py-3 font-medium">Name</th>
-                          <th className="px-6 py-3 font-medium">Service</th>
-                          <th className="px-6 py-3 font-medium">Budget</th>
-                          <th className="px-6 py-3 font-medium">Status</th>
-                          <th className="px-6 py-3 font-medium text-right">Date</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#1F2D4A]">
-                        {enquiries.slice(0, 5).map((enq) => (
-                          <tr key={enq.id} className="hover:bg-[#101728]">
-                            <td className="px-6 py-3.5 text-[#F3F6FB]">{enq.fullName}</td>
-                            <td className="px-6 py-3.5 text-[#A9B7CF]">{enq.websiteType}</td>
-                            <td className="px-6 py-3.5 font-mono text-xs tabular-nums text-[#D6CFC5]">
-                              {enq.budget}
-                            </td>
-                            <td className="px-6 py-3.5 text-xs text-[#E2B96F]">{enq.status}</td>
-                            <td className="px-6 py-3.5 text-right font-mono text-xs tabular-nums text-[#7687A6]">
-                              {new Date(enq.createdAt).toLocaleDateString()}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
+        {activeTab === 'projects' && (
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 className="font-display text-2xl font-semibold text-[#F4F7FF]">Portfolio Projects</h2>
+                <p className="text-xs text-[#9FB0CC] mt-1">Manage case studies, images, live demo URLs, and technologies.</p>
               </div>
-            </div>
-          )}
-
-          {/* TAB 2: PROJECTS */}
-          {activeTab === 'projects' && (
-            <div className="mt-8 space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <h2 className="font-editorial text-3xl font-medium text-[#F3F6FB]">
-                  Portfolio Projects
-                </h2>
-                <button
-                  type="button"
-                  onClick={openNewProject}
-                  className="inline-flex min-h-[40px] items-center gap-2 rounded-md bg-[#E2B96F] px-4 text-xs font-medium text-[#070B14] hover:bg-[#F0D194] cursor-pointer"
-                >
-                  <Plus className="h-4 w-4" aria-hidden="true" />
-                  <span>Add Project</span>
-                </button>
-              </div>
-
-              {pTableError && (
-                <div className="flex items-start gap-2 rounded-lg border border-red-500/40 bg-red-950/30 p-3.5 text-xs text-red-200">
-                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                  <span>{pTableError}</span>
-                </div>
-              )}
-
-              {projectFormOpen && (
-                <form
-                  onSubmit={handleSaveProject}
-                  className="rounded-xl border border-[#E2B96F]/40 bg-[#0C1220] p-6 space-y-5"
-                >
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-editorial text-2xl text-[#F3F6FB]">
-                      {editingProject ? 'Edit Project' : 'New Portfolio Project'}
-                    </h3>
-                    <button
-                      type="button"
-                      onClick={() => setProjectFormOpen(false)}
-                      aria-label="Close form"
-                      className="text-[#7687A6] hover:text-[#F3F6FB] cursor-pointer"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  </div>
-                  {pMsg && <p className="text-xs text-red-400">{pMsg}</p>}
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <input
-                      type="text"
-                      placeholder="Project title *"
-                      value={pTitle}
-                      onChange={(e) => setPTitle(e.target.value)}
-                      className={inputClass}
-                      required
-                    />
-                    <select
-                      value={pCategory}
-                      onChange={(e) => setPCategory(e.target.value as ProjectCategory)}
-                      className={inputClass}
-                    >
-                      {PROJECT_CATEGORIES.map((c) => (
-                        <option key={c} value={c} className="bg-[#101728]">{c}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <input
-                    type="text"
-                    placeholder="Short summary *"
-                    value={pSummary}
-                    onChange={(e) => setPSummary(e.target.value)}
-                    className={inputClass}
-                    required
-                  />
-                  <textarea
-                    rows={3}
-                    placeholder="Full project description"
-                    value={pDescription}
-                    onChange={(e) => setPDescription(e.target.value)}
-                    className="w-full rounded-md border border-[#1F2D4A] bg-[#070B14] px-3.5 py-2.5 text-sm text-[#F3F6FB] focus:border-[#E2B96F] focus:outline-none"
-                  />
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div className="flex gap-2">
-                      <input
-                        type="text"
-                        placeholder="Thumbnail URL or upload image"
-                        value={pThumb}
-                        onChange={(e) => setPThumb(e.target.value)}
-                        className={inputClass}
-                      />
-                      <label className="inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-[#293A5E] px-3 text-xs text-[#F3F6FB] hover:border-[#E2B96F]">
-                        <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Upload</span>
-                        <input
-                          type="file"
-                          accept="image/jpeg,image/png,image/webp,image/avif"
-                          onChange={handleProjectUpload}
-                          className="sr-only"
-                        />
-                      </label>
-                    </div>
-                    <input
-                      type="text"
-                      placeholder="Live Demo URL (e.g. /templates/.../preview or https://...)"
-                      value={pDemoUrl}
-                      onChange={(e) => setPDemoUrl(e.target.value)}
-                      className={inputClass}
-                    />
-                  </div>
-                  <div className="flex flex-wrap items-center gap-6 text-xs text-[#D6CFC5]">
-                    <label className="inline-flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={pPublished}
-                        onChange={(e) => setPPublished(e.target.checked)}
-                      />
-                      <span>Published (visible publicly)</span>
-                    </label>
-                    <label className="inline-flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={pFeatured}
-                        onChange={(e) => setPFeatured(e.target.checked)}
-                      />
-                      <span>Featured on Home Page</span>
-                    </label>
-                    <label className="inline-flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={pIsDemo}
-                        onChange={(e) => setPIsDemo(e.target.checked)}
-                      />
-                      <span>Label as Demo / Concept Project</span>
-                    </label>
-                  </div>
-                  <div className="flex gap-3">
-                    <button
-                      type="submit"
-                      disabled={pBusy}
-                      className="rounded-md bg-[#E2B96F] px-5 py-2.5 text-xs font-medium text-[#070B14] hover:bg-[#F0D194] disabled:opacity-60 cursor-pointer"
-                    >
-                      {pBusy ? 'Saving...' : editingProject ? 'Save Changes' : 'Create Project'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setProjectFormOpen(false)}
-                      className="rounded-md border border-[#293A5E] px-5 py-2.5 text-xs text-[#A9B7CF] hover:text-[#F3F6FB] cursor-pointer"
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                </form>
-              )}
-
-              <div className="rounded-xl border border-[#1F2D4A] bg-[#0C1220] overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead className="border-b border-[#1F2D4A] text-xs uppercase tracking-[0.12em] text-[#7687A6]">
-                    <tr>
-                      <th className="px-6 py-3 font-medium">Title</th>
-                      <th className="px-6 py-3 font-medium">Category</th>
-                      <th className="px-6 py-3 font-medium">Status</th>
-                      <th className="px-6 py-3 font-medium">Featured</th>
-                      <th className="px-6 py-3 font-medium text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#1F2D4A]">
-                    {projects.map((p) => (
-                      <tr key={p.id} className="hover:bg-[#101728]">
-                        <td className="px-6 py-3.5 text-[#F3F6FB] font-medium">{p.title}</td>
-                        <td className="px-6 py-3.5 text-[#A9B7CF]">{p.category}</td>
-                        <td className="px-6 py-3.5">
-                          <button
-                            type="button"
-                            onClick={() => handleTogglePublish(p)}
-                            className={`text-xs underline underline-offset-4 cursor-pointer ${
-                              p.isPublished !== false ? 'text-[#E2B96F]' : 'text-[#7687A6]'
-                            }`}
-                          >
-                            {p.isPublished !== false ? 'Published' : 'Draft'}
-                          </button>
-                        </td>
-                        <td className="px-6 py-3.5 text-xs text-[#E2B96F]">
-                          {p.isFeatured ? 'Yes' : 'No'}
-                        </td>
-                        <td className="px-6 py-3.5 text-right whitespace-nowrap space-x-2">
-                          <button
-                            type="button"
-                            onClick={() => openEditProject(p)}
-                            aria-label={`Edit ${p.title}`}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded border border-[#1F2D4A] text-[#A9B7CF] hover:text-[#F3F6FB] cursor-pointer"
-                          >
-                            <Pencil className="h-3.5 w-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteProject(p.id)}
-                            aria-label={`Delete ${p.title}`}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded border border-[#1F2D4A] text-[#A9B7CF] hover:text-red-400 cursor-pointer"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 3: TEMPLATES */}
-          {activeTab === 'templates' && (
-            <div className="mt-8 space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <h2 className="font-editorial text-3xl font-medium text-[#F3F6FB]">
-                  Website Templates
-                </h2>
-                <button
-                  type="button"
-                  onClick={openNewTemplate}
-                  className="inline-flex min-h-[40px] items-center gap-2 rounded-md bg-[#E2B96F] px-4 text-xs font-medium text-[#070B14] hover:bg-[#F0D194] cursor-pointer"
-                >
-                  <Plus className="h-4 w-4" aria-hidden="true" />
-                  <span>Add Template</span>
-                </button>
-              </div>
-
-              {tTableError && (
-                <div className="flex items-start gap-2 rounded-lg border border-red-500/40 bg-red-950/30 p-3.5 text-xs text-red-200">
-                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                  <span>{tTableError}</span>
-                </div>
-              )}
-
-              {templateFormOpen && (
-                <form
-                  onSubmit={handleSaveTemplate}
-                  className="rounded-xl border border-[#E2B96F]/40 bg-[#0C1220] p-6 space-y-5"
-                >
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-editorial text-2xl text-[#F3F6FB]">
-                      {editingTemplate ? 'Edit Template' : 'New Template'}
-                    </h3>
-                    <button
-                      type="button"
-                      onClick={() => setTemplateFormOpen(false)}
-                      aria-label="Close form"
-                      className="text-[#7687A6] hover:text-[#F3F6FB] cursor-pointer"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  </div>
-                  {tMsg && <p className="text-xs text-red-400">{tMsg}</p>}
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                    <input
-                      type="text"
-                      placeholder="Template name *"
-                      value={tName}
-                      onChange={(e) => setTName(e.target.value)}
-                      className={inputClass}
-                      required
-                    />
-                    <select
-                      value={tGroup}
-                      onChange={(e) => setTGroup(e.target.value as TemplateCategoryGroup)}
-                      className={inputClass}
-                    >
-                      {TEMPLATE_GROUPS.map((g) => (
-                        <option key={g} value={g} className="bg-[#101728]">{g}</option>
-                      ))}
-                    </select>
-                    <input
-                      type="text"
-                      placeholder="Subcategory (e.g. Bakery) *"
-                      value={tSub}
-                      onChange={(e) => setTSub(e.target.value)}
-                      className={inputClass}
-                      required
-                    />
-                  </div>
-                  <input
-                    type="text"
-                    placeholder="Short description *"
-                    value={tDesc}
-                    onChange={(e) => setTDesc(e.target.value)}
-                    className={inputClass}
-                    required
-                  />
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div className="flex gap-2">
-                      <input
-                        type="text"
-                        placeholder="Image URL or upload"
-                        value={tImage}
-                        onChange={(e) => setTImage(e.target.value)}
-                        className={inputClass}
-                      />
-                      <label className="inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-[#293A5E] px-3 text-xs text-[#F3F6FB] hover:border-[#E2B96F]">
-                        <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Upload</span>
-                        <input
-                          type="file"
-                          accept="image/jpeg,image/png,image/webp,image/avif"
-                          onChange={handleTemplateUpload}
-                          className="sr-only"
-                        />
-                      </label>
-                    </div>
-                    <input
-                      type="text"
-                      placeholder="Preview URL"
-                      value={tPreviewUrl}
-                      onChange={(e) => setTPreviewUrl(e.target.value)}
-                      className={inputClass}
-                    />
-                  </div>
-                  <label className="inline-flex items-center gap-2 text-xs text-[#D6CFC5] cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={tActive}
-                      onChange={(e) => setTActive(e.target.checked)}
-                    />
-                    <span>Active (visible on public Templates page)</span>
-                  </label>
-                  <div className="flex gap-3">
-                    <button
-                      type="submit"
-                      disabled={tBusy}
-                      className="rounded-md bg-[#E2B96F] px-5 py-2.5 text-xs font-medium text-[#070B14] hover:bg-[#F0D194] disabled:opacity-60 cursor-pointer"
-                    >
-                      {tBusy ? 'Saving...' : editingTemplate ? 'Save Changes' : 'Create Template'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setTemplateFormOpen(false)}
-                      className="rounded-md border border-[#293A5E] px-5 py-2.5 text-xs text-[#A9B7CF] hover:text-[#F3F6FB] cursor-pointer"
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                </form>
-              )}
-
-              <div className="rounded-xl border border-[#1F2D4A] bg-[#0C1220] overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead className="border-b border-[#1F2D4A] text-xs uppercase tracking-[0.12em] text-[#7687A6]">
-                    <tr>
-                      <th className="px-6 py-3 font-medium">Name</th>
-                      <th className="px-6 py-3 font-medium">Group</th>
-                      <th className="px-6 py-3 font-medium">Subcategory</th>
-                      <th className="px-6 py-3 font-medium">Status</th>
-                      <th className="px-6 py-3 font-medium text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#1F2D4A]">
-                    {templates.map((t) => (
-                      <tr key={t.id} className="hover:bg-[#101728]">
-                        <td className="px-6 py-3.5 text-[#F3F6FB] font-medium">{t.name}</td>
-                        <td className="px-6 py-3.5 text-[#A9B7CF]">{t.categoryGroup}</td>
-                        <td className="px-6 py-3.5 text-[#A9B7CF]">{t.subCategory}</td>
-                        <td className="px-6 py-3.5">
-                          <button
-                            type="button"
-                            onClick={() => handleToggleTemplateActive(t)}
-                            className={`text-xs underline underline-offset-4 cursor-pointer ${
-                              t.isActive ? 'text-[#E2B96F]' : 'text-[#7687A6]'
-                            }`}
-                          >
-                            {t.isActive ? 'Active' : 'Inactive'}
-                          </button>
-                        </td>
-                        <td className="px-6 py-3.5 text-right whitespace-nowrap space-x-2">
-                          <Link
-                            to={t.previewUrl}
-                            aria-label={`Preview ${t.name}`}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded border border-[#1F2D4A] text-[#A9B7CF] hover:text-[#F3F6FB]"
-                          >
-                            <ExternalLink className="h-3.5 w-3.5" />
-                          </Link>
-                          <button
-                            type="button"
-                            onClick={() => openEditTemplate(t)}
-                            aria-label={`Edit ${t.name}`}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded border border-[#1F2D4A] text-[#A9B7CF] hover:text-[#F3F6FB] cursor-pointer"
-                          >
-                            <Pencil className="h-3.5 w-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteTemplate(t.id)}
-                            aria-label={`Delete ${t.name}`}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded border border-[#1F2D4A] text-[#A9B7CF] hover:text-red-400 cursor-pointer"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 4: ENQUIRIES */}
-          {activeTab === 'enquiries' && (
-            <div className="mt-8 space-y-6">
-              <h2 className="font-editorial text-3xl font-medium text-[#F3F6FB]">
-                Client Enquiries ({enquiries.length})
-              </h2>
-              {enquiries.length === 0 ? (
-                <div className="rounded-xl border border-[#1F2D4A] bg-[#0C1220] p-12 text-center text-sm text-[#7687A6]">
-                  No enquiries submitted yet. Submissions from /contact and /request-quote appear here securely.
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  {enquiries.map((enq) => (
-                    <article
-                      key={enq.id}
-                      className="rounded-xl border border-[#1F2D4A] bg-[#0C1220] p-6 space-y-4"
-                    >
-                      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                        <div>
-                          <h3 className="font-editorial text-2xl font-medium text-[#F3F6FB]">
-                            {enq.fullName}
-                            {enq.businessName && (
-                              <span className="ml-2 font-sans text-sm font-normal text-[#7687A6]">
-                                — {enq.businessName}
-                              </span>
-                            )}
-                          </h3>
-                          <p className="mt-1 text-xs text-[#A9B7CF]">
-                            {enq.email}
-                            {enq.whatsappNumber ? ` · ${enq.whatsappNumber}` : ''}
-                            {' · '}
-                            <span className="font-mono tabular-nums">
-                              {new Date(enq.createdAt).toLocaleString()}
-                            </span>
-                          </p>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                          <select
-                            aria-label={`Status for ${enq.fullName}`}
-                            value={enq.status}
-                            onChange={(e) =>
-                              updateEnquiryStatus(enq.id, e.target.value as EnquiryStatus)
-                            }
-                            className="min-h-[36px] rounded border border-[#293A5E] bg-[#070B14] px-3 text-xs text-[#E2B96F] focus:border-[#E2B96F] focus:outline-none"
-                          >
-                            {ENQUIRY_STATUSES.map((s) => (
-                              <option key={s} value={s} className="bg-[#101728] text-[#F3F6FB]">
-                                {s}
-                              </option>
-                            ))}
-                          </select>
-                          <button
-                            type="button"
-                            onClick={() => deleteEnquiry(enq.id)}
-                            aria-label={`Delete enquiry from ${enq.fullName}`}
-                            className="inline-flex h-9 w-9 items-center justify-center rounded border border-[#1F2D4A] text-[#7687A6] hover:text-red-400 cursor-pointer"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-[#7687A6] border-t border-[#1F2D4A] pt-3">
-                        <span>
-                          Service:{' '}
-                          <strong className="text-[#F3F6FB] font-medium">{enq.websiteType}</strong>
-                        </span>
-                        {enq.selectedTemplate && (
-                          <span>
-                            Template:{' '}
-                            <strong className="text-[#F3F6FB] font-medium">
-                              {enq.selectedTemplate}
-                            </strong>
-                          </span>
-                        )}
-                        <span>
-                          Budget:{' '}
-                          <strong className="font-mono tabular-nums text-[#E2B96F] font-medium">
-                            {enq.budget}
-                          </strong>
-                        </span>
-                      </div>
-
-                      <p className="text-sm leading-relaxed text-[#D6CFC5]">
-                        {enq.projectDescription}
-                      </p>
-                    </article>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* TAB 5: ADMIN USERS */}
-          {activeTab === 'admins' && (
-            <div className="mt-8 space-y-6">
-              <div className="space-y-1">
-                <h2 className="font-editorial text-3xl font-medium text-[#F3F6FB]">
-                  Authorized Administrators
-                </h2>
-                <p className="text-xs text-[#7687A6]">
-                  Bootstrapped owner account:{' '}
-                  <code className="font-mono text-[#E2B96F]">
-                    {FIREBASE_META.bootstrappedOwnerEmail}
-                  </code>
-                  . Additional verified Google accounts added below gain admin access via{' '}
-                  <code className="font-mono">adminUsers</code>.
-                </p>
-              </div>
-
-              <form
-                onSubmit={handleAddAdmin}
-                className="rounded-xl border border-[#1F2D4A] bg-[#0C1220] p-6 space-y-4"
+              <button
+                type="button"
+                onClick={openNewProject}
+                className="inline-flex min-h-[40px] items-center gap-2 rounded-lg nx-accent-gradient px-4 text-xs font-medium text-white cursor-pointer"
               >
-                <h3 className="font-editorial text-xl text-[#F3F6FB]">Add Administrator</h3>
-                {aMsg && (
-                  <p
-                    className={`text-xs ${
-                      aMsg.type === 'ok' ? 'text-[#E2B96F]' : 'text-red-400'
-                    }`}
-                  >
-                    {aMsg.text}
-                  </p>
-                )}
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  <input
-                    type="text"
-                    placeholder="Firebase Auth UID *"
-                    value={aUid}
-                    onChange={(e) => setAUid(e.target.value)}
-                    className={inputClass}
-                    required
-                  />
-                  <input
-                    type="email"
-                    placeholder="Google Email *"
-                    value={aEmail}
-                    onChange={(e) => setAEmail(e.target.value)}
-                    className={inputClass}
-                    required
-                  />
-                  <input
-                    type="text"
-                    placeholder="Display Name"
-                    value={aDisplayName}
-                    onChange={(e) => setADisplayName(e.target.value)}
-                    className={inputClass}
-                  />
-                  <select
-                    value={aRole}
-                    onChange={(e) => setARole(e.target.value as 'admin' | 'owner')}
-                    className={inputClass}
-                  >
-                    <option value="admin" className="bg-[#101728]">Admin</option>
-                    <option value="owner" className="bg-[#101728]">Owner</option>
+                <Plus className="h-4 w-4" />
+                <span>Add Project</span>
+              </button>
+            </div>
+
+            {projectFormOpen && (
+              <form onSubmit={handleSaveProject} className="rounded-2xl border border-[#8B5CF6]/50 bg-[#0B1022] p-6 space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-display text-lg font-semibold text-[#F4F7FF]">
+                    {editingProject ? `Edit: ${editingProject.title}` : 'New Project'}
+                  </h3>
+                  <button type="button" onClick={() => setProjectFormOpen(false)} className="text-[#9FB0CC] hover:text-white cursor-pointer"><X className="h-4 w-4" /></button>
+                </div>
+                {pMsg && <p className="text-xs text-red-300">{pMsg}</p>}
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <input className={inputCls} value={pTitle} onChange={(e) => setPTitle(e.target.value)} placeholder="Project title" required />
+                  <select className={inputCls} value={pCategory} onChange={(e) => setPCategory(e.target.value as ProjectCategory)}>
+                    {PROJECT_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
                   </select>
                 </div>
-                <button
-                  type="submit"
-                  disabled={aBusy}
-                  className="inline-flex min-h-[40px] items-center gap-2 rounded-md bg-[#E2B96F] px-5 text-xs font-medium text-[#070B14] hover:bg-[#F0D194] disabled:opacity-60 cursor-pointer"
-                >
-                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{aBusy ? 'Adding...' : 'Authorize Admin'}</span>
+                <textarea className={textAreaCls} rows={2} value={pSummary} onChange={(e) => setPSummary(e.target.value)} placeholder="Short card summary" required />
+                <textarea className={textAreaCls} rows={3} value={pDescription} onChange={(e) => setPDescription(e.target.value)} placeholder="Full overview" />
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <textarea className={textAreaCls} rows={2} value={pProblem} onChange={(e) => setPProblem(e.target.value)} placeholder="Problem being solved (optional)" />
+                  <textarea className={textAreaCls} rows={2} value={pSolution} onChange={(e) => setPSolution(e.target.value)} placeholder="Solution (optional)" />
+                </div>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <textarea className={textAreaCls} rows={3} value={pFeatures} onChange={(e) => setPFeatures(e.target.value)} placeholder="Features (1 per line)" />
+                  <div className="space-y-3">
+                    <input className={inputCls} value={pTech} onChange={(e) => setPTech(e.target.value)} placeholder="Technologies (comma-separated)" />
+                    <input className={inputCls} value={pResults} onChange={(e) => setPResults(e.target.value)} placeholder="Verified results ONLY (optional)" />
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="flex gap-2">
+                    <input className={inputCls} value={pThumb} onChange={(e) => setPThumb(e.target.value)} placeholder="Image URL (https:// or /path)" />
+                    <label className="inline-flex h-[42px] shrink-0 items-center justify-center rounded-lg border border-[#1E2A4A] bg-[#050814] px-3 text-xs text-[#22D3EE] hover:border-[#22D3EE] cursor-pointer">
+                      <Upload className="h-4 w-4" />
+                      <input type="file" accept="image/*" className="hidden" onChange={handleProjectUpload} />
+                    </label>
+                  </div>
+                  <input className={inputCls} value={pDemoUrl} onChange={(e) => setPDemoUrl(e.target.value)} placeholder="Live Demo URL (optional)" />
+                </div>
+                <div className="flex flex-wrap gap-5 text-xs text-[#C7D3EA]">
+                  <label className="flex items-center gap-2"><input type="checkbox" checked={pPublished} onChange={(e) => setPPublished(e.target.checked)} />Published</label>
+                  <label className="flex items-center gap-2"><input type="checkbox" checked={pFeatured} onChange={(e) => setPFeatured(e.target.checked)} />Featured on Home</label>
+                  <label className="flex items-center gap-2"><input type="checkbox" checked={pIsDemo} onChange={(e) => setPIsDemo(e.target.checked)} />Label as DEMO PROJECT</label>
+                </div>
+                <button type="submit" disabled={pBusy} className="inline-flex min-h-[42px] items-center gap-2 rounded-lg nx-accent-gradient px-6 text-xs font-medium text-white cursor-pointer disabled:opacity-60">
+                  <Check className="h-4 w-4" />
+                  <span>{pBusy ? 'Saving...' : 'Save Project'}</span>
                 </button>
               </form>
+            )}
 
-              <div className="rounded-xl border border-[#1F2D4A] bg-[#0C1220] overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead className="border-b border-[#1F2D4A] text-xs uppercase tracking-[0.12em] text-[#7687A6]">
-                    <tr>
-                      <th className="px-6 py-3 font-medium">Email</th>
-                      <th className="px-6 py-3 font-medium">Name</th>
-                      <th className="px-6 py-3 font-medium">UID</th>
-                      <th className="px-6 py-3 font-medium">Role</th>
-                      <th className="px-6 py-3 font-medium text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#1F2D4A]">
-                    {adminUsers.length === 0 ? (
-                      <tr>
-                        <td colSpan={5} className="px-6 py-6 text-xs text-[#7687A6]">
-                          No additional admin entries added yet. Only the bootstrapped owner account currently has access.
-                        </td>
-                      </tr>
-                    ) : (
-                      adminUsers.map((adm) => (
-                        <tr key={adm.uid} className="hover:bg-[#101728]">
-                          <td className="px-6 py-3.5 text-[#F3F6FB]">{adm.email}</td>
-                          <td className="px-6 py-3.5 text-[#A9B7CF]">{adm.displayName || '—'}</td>
-                          <td className="px-6 py-3.5 font-mono text-xs text-[#7687A6]">{adm.uid}</td>
-                          <td className="px-6 py-3.5 text-xs uppercase text-[#E2B96F]">{adm.role}</td>
-                          <td className="px-6 py-3.5 text-right">
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteAdmin(adm.uid)}
-                              disabled={user?.uid === adm.uid}
-                              aria-label={`Remove admin ${adm.email}`}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded border border-[#1F2D4A] text-[#A9B7CF] hover:text-red-400 disabled:opacity-40 cursor-pointer"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {projects.map((p) => (
+                <div key={p.id} className="flex items-start justify-between gap-4 rounded-xl border border-[#1E2A4A] bg-[#0B1022] p-4">
+                  <div className="min-w-0 space-y-1">
+                    <p className="font-mono text-[10px] uppercase text-[#22D3EE]">
+                      {p.category} · {p.isPublished ? 'Published' : 'Draft'}
+                    </p>
+                    <h3 className="text-sm font-medium text-[#F4F7FF] truncate">{p.title}</h3>
+                    <p className="text-xs text-[#9FB0CC] line-clamp-2">{p.summary}</p>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button type="button" onClick={() => openEditProject(p)} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#1E2A4A] text-[#9FB0CC] hover:border-[#8B5CF6] cursor-pointer"><Pencil className="h-3.5 w-3.5" /></button>
+                    <button type="button" onClick={() => void deleteProject(p.id)} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#1E2A4A] text-red-400 hover:border-red-500/60 cursor-pointer"><Trash2 className="h-3.5 w-3.5" /></button>
+                  </div>
+                </div>
+              ))}
             </div>
-          )}
+          </div>
+        )}
 
-          {/* TAB 6: SITE SETTINGS */}
-          {activeTab === 'settings' && (
-            <div className="mt-8 max-w-[780px] space-y-6">
-              <div className="space-y-1">
-                <h2 className="font-editorial text-3xl font-medium text-[#F3F6FB]">
-                  Site Settings
-                </h2>
-                <p className="text-xs text-[#7687A6]">
-                  Stored at <code className="font-mono text-[#E2B96F]">siteSettings/global</code>.
-                  Changes reflect immediately across the header, footer, contact page, and WhatsApp links.
-                </p>
+        {activeTab === 'templates' && (
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 className="font-display text-2xl font-semibold text-[#F4F7FF]">Templates Library</h2>
+                <p className="text-xs text-[#9FB0CC] mt-1">Manage interactive demo concepts.</p>
               </div>
+              <button type="button" onClick={openNewTemplate} className="inline-flex min-h-[40px] items-center gap-2 rounded-lg nx-accent-gradient px-4 text-xs font-medium text-white cursor-pointer">
+                <Plus className="h-4 w-4" /><span>Add Template</span>
+              </button>
+            </div>
 
-              <form
-                onSubmit={handleSaveSettings}
-                className="rounded-xl border border-[#1F2D4A] bg-[#0C1220] p-6 sm:p-8 space-y-5"
-              >
-                {sMsg && (
-                  <p
-                    className={`text-xs ${
-                      sMsg.type === 'ok' ? 'text-[#E2B96F]' : 'text-red-400'
-                    }`}
-                  >
-                    {sMsg.text}
-                  </p>
-                )}
-
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div className="space-y-1.5">
-                    <label htmlFor="set-brand" className="block text-xs text-[#D6CFC5]">
-                      Brand Name
-                    </label>
-                    <input
-                      id="set-brand"
-                      type="text"
-                      value={sBrand}
-                      onChange={(e) => setSBrand(e.target.value)}
-                      className={inputClass}
-                      required
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label htmlFor="set-tagline" className="block text-xs text-[#D6CFC5]">
-                      Tagline
-                    </label>
-                    <input
-                      id="set-tagline"
-                      type="text"
-                      value={sTagline}
-                      onChange={(e) => setSTagline(e.target.value)}
-                      className={inputClass}
-                    />
-                  </div>
+            {templateFormOpen && (
+              <form onSubmit={handleSaveTemplate} className="rounded-2xl border border-[#8B5CF6]/50 bg-[#0B1022] p-6 space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-display text-lg font-semibold text-[#F4F7FF]">{editingTemplate ? `Edit ${editingTemplate.name}` : 'New Template'}</h3>
+                  <button type="button" onClick={() => setTemplateFormOpen(false)} className="text-[#9FB0CC] hover:text-white cursor-pointer"><X className="h-4 w-4" /></button>
                 </div>
-
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div className="space-y-1.5">
-                    <label htmlFor="set-email" className="block text-xs text-[#D6CFC5]">
-                      Public Contact Email
-                    </label>
-                    <input
-                      id="set-email"
-                      type="email"
-                      value={sEmail}
-                      onChange={(e) => setSEmail(e.target.value)}
-                      className={inputClass}
-                      required
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label htmlFor="set-wa" className="block text-xs text-[#D6CFC5]">
-                      WhatsApp Number (digits only)
-                    </label>
-                    <input
-                      id="set-wa"
-                      type="tel"
-                      placeholder="9198XXXXXXXX"
-                      value={sWhatsapp}
-                      onChange={(e) => setSWhatsapp(e.target.value)}
-                      className={inputClass}
-                    />
-                  </div>
+                {tMsg && <p className="text-xs text-red-300">{tMsg}</p>}
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  <input className={inputCls} value={tName} onChange={(e) => setTName(e.target.value)} placeholder="Name" required />
+                  <select className={inputCls} value={tGroup} onChange={(e) => setTGroup(e.target.value as TemplateCategoryGroup)}>
+                    {TEMPLATE_GROUPS.map((g) => <option key={g} value={g}>{g}</option>)}
+                  </select>
+                  <input className={inputCls} value={tSub} onChange={(e) => setTSub(e.target.value)} placeholder="Subcategory" required />
                 </div>
-
+                <textarea className={textAreaCls} rows={2} value={tDesc} onChange={(e) => setTDesc(e.target.value)} placeholder="Short description" required />
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div className="space-y-1.5">
-                    <label htmlFor="set-location" className="block text-xs text-[#D6CFC5]">
-                      Studio Location
+                  <div className="flex gap-2">
+                    <input className={inputCls} value={tImage} onChange={(e) => setTImage(e.target.value)} placeholder="Preview image URL" />
+                    <label className="inline-flex h-[42px] shrink-0 items-center justify-center rounded-lg border border-[#1E2A4A] bg-[#050814] px-3 text-xs text-[#22D3EE] cursor-pointer">
+                      <Upload className="h-4 w-4" />
+                      <input type="file" accept="image/*" className="hidden" onChange={handleTemplateUpload} />
                     </label>
-                    <input
-                      id="set-location"
-                      type="text"
-                      value={sLocation}
-                      onChange={(e) => setSLocation(e.target.value)}
-                      className={inputClass}
-                    />
                   </div>
-                  <div className="space-y-1.5">
-                    <label htmlFor="set-url" className="block text-xs text-[#D6CFC5]">
-                      Canonical Site URL
-                    </label>
-                    <input
-                      id="set-url"
-                      type="url"
-                      placeholder="https://nexora.pages.dev"
-                      value={sUrl}
-                      onChange={(e) => setSUrl(e.target.value)}
-                      className={inputClass}
-                    />
-                  </div>
+                  <input className={inputCls} value={tPreviewUrl} onChange={(e) => setTPreviewUrl(e.target.value)} placeholder="Preview route URL" />
                 </div>
-
-                <button
-                  type="submit"
-                  disabled={sBusy}
-                  className="inline-flex min-h-[42px] items-center justify-center rounded-md bg-[#E2B96F] px-6 text-xs font-medium text-[#070B14] hover:bg-[#F0D194] disabled:opacity-60 cursor-pointer"
-                >
-                  {sBusy ? 'Saving...' : 'Save Site Settings'}
-                </button>
+                <label className="flex items-center gap-2 text-xs text-[#C7D3EA]"><input type="checkbox" checked={tActive} onChange={(e) => setTActive(e.target.checked)} />Active on site</label>
+                <button type="submit" disabled={tBusy} className="inline-flex min-h-[42px] items-center gap-2 rounded-lg nx-accent-gradient px-6 text-xs font-medium text-white cursor-pointer"><Check className="h-4 w-4" /><span>{tBusy ? 'Saving...' : 'Save Template'}</span></button>
               </form>
+            )}
+
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+              {templates.map((t) => (
+                <div key={t.id} className="flex items-start justify-between gap-3 rounded-xl border border-[#1E2A4A] bg-[#0B1022] p-4">
+                  <div className="min-w-0 space-y-1">
+                    <p className="font-mono text-[10px] uppercase text-[#22D3EE]">{t.categoryGroup} · {t.subCategory}</p>
+                    <h3 className="text-sm font-medium text-[#F4F7FF] truncate">{t.name}</h3>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onClick={() => openEditTemplate(t)} className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#1E2A4A] text-[#9FB0CC] hover:border-[#8B5CF6] cursor-pointer"><Pencil className="h-3.5 w-3.5" /></button>
+                    <button type="button" onClick={() => void deleteTemplate(t.id)} className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#1E2A4A] text-red-400 hover:border-red-500/60 cursor-pointer"><Trash2 className="h-3.5 w-3.5" /></button>
+                  </div>
+                </div>
+              ))}
             </div>
-          )}
+          </div>
+        )}
 
-          {/* TAB 7: FIREBASE INFO & STORAGE RULES */}
-          {activeTab === 'firebase' && (
-            <div className="mt-8 rounded-xl border border-[#1F2D4A] bg-[#0C1220] p-6 sm:p-8 space-y-6">
-              <div className="space-y-1">
-                <h2 className="font-editorial text-3xl font-medium text-[#F3F6FB]">
-                  Firebase Configuration & Storage Rules
-                </h2>
-                <p className="text-sm text-[#A9B7CF]">
-                  Connected to Google AI Studio&apos;s native Firebase Firestore and Authentication.
-                </p>
-              </div>
+        {activeTab === 'services' && <ServicesAdminTab />}
+        {activeTab === 'pricing' && <PricingAdminTab />}
+        {activeTab === 'testimonials' && <TestimonialsAdminTab />}
+        {activeTab === 'faqs' && <FaqsAdminTab />}
+        {activeTab === 'homepage' && <HomepageAdminTab />}
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 text-xs">
-                <div className="rounded-lg border border-[#1F2D4A] bg-[#070B14] p-4 space-y-1">
-                  <p className="uppercase tracking-[0.12em] text-[#7687A6]">Project ID</p>
-                  <p className="font-mono text-[#F3F6FB] break-all">{FIREBASE_META.projectId}</p>
-                </div>
-                <div className="rounded-lg border border-[#1F2D4A] bg-[#070B14] p-4 space-y-1">
-                  <p className="uppercase tracking-[0.12em] text-[#7687A6]">Firestore Database ID</p>
-                  <p className="font-mono text-[#F3F6FB] break-all">{FIREBASE_META.databaseId}</p>
-                </div>
-                <div className="rounded-lg border border-[#1F2D4A] bg-[#070B14] p-4 space-y-1">
-                  <p className="uppercase tracking-[0.12em] text-[#7687A6]">Storage Bucket</p>
-                  <p className="font-mono text-[#F3F6FB] break-all">{FIREBASE_META.storageBucket}</p>
-                </div>
-                <div className="rounded-lg border border-[#1F2D4A] bg-[#070B14] p-4 space-y-1">
-                  <p className="uppercase tracking-[0.12em] text-[#7687A6]">Auth Domain</p>
-                  <p className="font-mono text-[#F3F6FB] break-all">{FIREBASE_META.authDomain}</p>
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <p className="text-sm font-medium text-[#F3F6FB]">
-                  Firebase Storage Rules (for Admin Image Uploads)
-                </p>
-                <p className="text-xs leading-relaxed text-[#A9B7CF]">
-                  Apply these rules in Firebase Console → Storage → Rules so only verified NEXORA
-                  administrators can upload images to <code className="font-mono">projects/</code>{' '}
-                  and <code className="font-mono">templates/</code>.
-                </p>
-                <pre className="overflow-x-auto rounded-lg border border-[#1F2D4A] bg-[#070B14] p-4 font-mono text-[11px] leading-relaxed text-[#D6CFC5]">
-                  {STORAGE_RULES_SNIPPET}
-                </pre>
-              </div>
+        {activeTab === 'settings' && (
+          <form onSubmit={handleSaveSettings} className="space-y-5 rounded-2xl border border-[#1E2A4A] bg-[#0B1022] p-6 sm:p-8">
+            <div>
+              <h2 className="font-display text-2xl font-semibold text-[#F4F7FF]">Studio Information</h2>
+              <p className="text-xs text-[#9FB0CC] mt-1">Manage contact details, brand copy, and social profile URLs.</p>
             </div>
-          )}
-        </div>
-      </div>
-    </>
+            {sMsg && <div className={`rounded-lg border px-4 py-3 text-xs ${sMsg.type === 'ok' ? 'border-[#22D3EE]/40 bg-[#22D3EE]/10 text-[#67E8F9]' : 'border-red-500/40 bg-red-950/35 text-red-200'}`}>{sMsg.text}</div>}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="space-y-1"><label className="text-[11px] font-mono text-[#9FB0CC]">Brand Name</label><input className={inputCls} value={sBrand} onChange={(e) => setSBrand(e.target.value)} required /></div>
+              <div className="space-y-1"><label className="text-[11px] font-mono text-[#9FB0CC]">Tagline</label><input className={inputCls} value={sTagline} onChange={(e) => setSTagline(e.target.value)} /></div>
+              <div className="space-y-1"><label className="text-[11px] font-mono text-[#9FB0CC]">Public Contact Email</label><input type="email" className={inputCls} value={sEmail} onChange={(e) => setSEmail(e.target.value)} required /></div>
+              <div className="space-y-1"><label className="text-[11px] font-mono text-[#9FB0CC]">WhatsApp Number (digits only)</label><input className={inputCls} value={sWhatsapp} onChange={(e) => setSWhatsapp(e.target.value)} placeholder="9198XXXXXXXX" /></div>
+              <div className="space-y-1"><label className="text-[11px] font-mono text-[#9FB0CC]">Location Label</label><input className={inputCls} value={sLocation} onChange={(e) => setSLocation(e.target.value)} /></div>
+              <div className="space-y-1"><label className="text-[11px] font-mono text-[#9FB0CC]">Website URL (https://...)</label><input className={inputCls} value={sUrl} onChange={(e) => setSUrl(e.target.value)} /></div>
+              <div className="space-y-1"><label className="text-[11px] font-mono text-[#9FB0CC]">Instagram URL</label><input className={inputCls} value={sInstagram} onChange={(e) => setSInstagram(e.target.value)} placeholder="https://instagram.com/..." /></div>
+              <div className="space-y-1"><label className="text-[11px] font-mono text-[#9FB0CC]">LinkedIn URL</label><input className={inputCls} value={sLinkedin} onChange={(e) => setSLinkedin(e.target.value)} placeholder="https://linkedin.com/..." /></div>
+              <div className="space-y-1"><label className="text-[11px] font-mono text-[#9FB0CC]">GitHub URL</label><input className={inputCls} value={sGithub} onChange={(e) => setSGithub(e.target.value)} placeholder="https://github.com/..." /></div>
+              <div className="space-y-1"><label className="text-[11px] font-mono text-[#9FB0CC]">Website / X URL</label><input className={inputCls} value={sX} onChange={(e) => setSX(e.target.value)} placeholder="https://..." /></div>
+            </div>
+            <button type="submit" disabled={sBusy} className="inline-flex min-h-[44px] items-center gap-2 rounded-lg nx-accent-gradient px-7 text-sm font-medium text-white cursor-pointer disabled:opacity-60">
+              <Check className="h-4 w-4" /><span>{sBusy ? 'Saving...' : 'Save Studio Settings'}</span>
+            </button>
+          </form>
+        )}
+
+        {activeTab === 'admins' && (
+          <div className="space-y-6">
+            <div>
+              <h2 className="font-display text-2xl font-semibold text-[#F4F7FF]">Authorized Admins</h2>
+              <p className="text-xs text-[#9FB0CC] mt-1">Owner email: {FIREBASE_META.bootstrappedOwnerEmail}</p>
+            </div>
+            <form onSubmit={handleAddAdmin} className="rounded-2xl border border-[#1E2A4A] bg-[#0B1022] p-6 space-y-4">
+              {aMsg && <p className={`text-xs ${aMsg.type === 'ok' ? 'text-[#67E8F9]' : 'text-red-300'}`}>{aMsg.text}</p>}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <input className={inputCls} value={aUid} onChange={(e) => setAUid(e.target.value)} placeholder="Firebase Auth UID" required />
+                <input type="email" className={inputCls} value={aEmail} onChange={(e) => setAEmail(e.target.value)} placeholder="Google email" required />
+                <input className={inputCls} value={aDisplayName} onChange={(e) => setADisplayName(e.target.value)} placeholder="Display name" />
+                <select className={inputCls} value={aRole} onChange={(e) => setARole(e.target.value as 'admin' | 'owner')}>
+                  <option value="admin">Admin</option>
+                  <option value="owner">Owner</option>
+                </select>
+              </div>
+              <button type="submit" disabled={aBusy} className="inline-flex min-h-[42px] items-center gap-2 rounded-lg nx-accent-gradient px-6 text-xs font-medium text-white cursor-pointer">
+                <Plus className="h-4 w-4" /><span>Authorize Admin</span>
+              </button>
+            </form>
+            <div className="space-y-2.5">
+              {adminUsers.map((a) => (
+                <div key={a.uid} className="flex items-center justify-between gap-4 rounded-xl border border-[#1E2A4A] bg-[#0B1022] p-4">
+                  <div>
+                    <p className="text-sm font-medium text-[#F4F7FF]">{a.displayName || a.email}</p>
+                    <p className="font-mono text-[11px] text-[#6F82A6]">{a.email} · {a.role}</p>
+                  </div>
+                  <button type="button" onClick={() => void deleteAdminUser(a.uid)} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#1E2A4A] text-red-400 hover:border-red-500/60 cursor-pointer"><Trash2 className="h-3.5 w-3.5" /></button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'firebase' && (
+          <div className="space-y-6 rounded-2xl border border-[#1E2A4A] bg-[#0B1022] p-6 sm:p-8">
+            <div className="space-y-1">
+              <h2 className="font-display text-2xl font-semibold text-[#F4F7FF]">Database Sync</h2>
+              <p className="text-xs text-[#9FB0CC]">
+                Project ID: <span className="font-mono text-[#22D3EE]">{FIREBASE_META.projectId}</span>
+              </p>
+            </div>
+            {seedMsg && <div className={`rounded-lg border px-4 py-3 text-xs ${seedMsg.type === 'ok' ? 'border-[#22D3EE]/40 bg-[#22D3EE]/10 text-[#67E8F9]' : 'border-red-500/40 bg-red-950/35 text-red-200'}`}>{seedMsg.text}</div>}
+            <button type="button" onClick={handleSeed} disabled={seedBusy} className="inline-flex min-h-[44px] items-center gap-2 rounded-lg nx-accent-gradient px-6 text-sm font-medium text-white cursor-pointer disabled:opacity-60">
+              <Database className="h-4 w-4" />
+              <span>{seedBusy ? 'Syncing Content...' : 'Sync Default CMS Content to Firestore'}</span>
+            </button>
+          </div>
+        )}
+      </main>
+    </div>
   );
 };

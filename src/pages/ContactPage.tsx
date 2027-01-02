@@ -2,98 +2,73 @@ import React from 'react';
 import { Mail, MapPin, MessageCircle, ArrowUpRight } from 'lucide-react';
 import { PageSEO } from '../components/PageSEO';
 import { EnquiryForm } from '../components/EnquiryForm';
-import { buildWhatsAppLink } from '../lib/config';
 import { useStore } from '../context/StoreContext';
+import { buildWhatsAppLink } from '../lib/config';
 
 export const ContactPage: React.FC = () => {
   const { siteSettings } = useStore();
   const waHref = buildWhatsAppLink(
-    `Hello ${siteSettings.brandName}, I have a question about starting a website project.`,
+    `Hello ${siteSettings.brandName}, I would like to connect regarding a project.`,
     siteSettings.whatsappNumber
   );
 
   return (
-    <>
+    <div className="mx-auto max-w-[1220px] px-5 sm:px-8 py-14 sm:py-20">
       <PageSEO
-        title="Contact NEXORA"
-        description="Get in touch with NEXORA to discuss your website redesign, business site, e-commerce store, or custom web application."
+        title="Contact Studio"
+        description="Get in touch with NEXORA for websites, web applications, mobile apps, e-commerce, and AI integration enquiries."
       />
 
-      <section className="bg-[#070B14] py-16 lg:py-24">
-        <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
-          <div className="grid grid-cols-1 gap-14 lg:grid-cols-12">
-            {/* Contact Info */}
-            <div className="lg:col-span-5 space-y-8">
-              <div className="space-y-4">
-                <p className="text-xs font-medium tracking-[0.22em] uppercase text-[#E2B96F]">
-                  Contact
-                </p>
-                <h1
-                  className="font-editorial font-medium leading-[1.06] text-[#F3F6FB]"
-                  style={{ fontSize: 'clamp(2.5rem, 4.6vw, 4rem)' }}
+      <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
+        <div className="lg:col-span-5 space-y-8">
+          <div className="space-y-4">
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#22D3EE]">
+              Contact
+            </p>
+            <h1 className="font-display text-4xl sm:text-5xl font-semibold leading-[1.08] tracking-[-0.02em] text-[#F4F7FF]">
+              Let’s build something{' '}
+              <span className="nx-gradient-text">extraordinary.</span>
+            </h1>
+            <p className="text-sm sm:text-base leading-relaxed text-[#9FB0CC]">
+              Use the direct enquiry form or reach out through email or WhatsApp.
+            </p>
+          </div>
+
+          <div className="space-y-4 rounded-2xl border border-[#1E2A4A] bg-[#0B1022] p-6 text-sm text-[#9FB0CC]">
+            <div className="flex items-center gap-3">
+              <Mail className="h-4 w-4 text-[#8B5CF6] shrink-0" aria-hidden="true" />
+              <a
+                href={`mailto:${siteSettings.contactEmail}`}
+                className="hover:text-[#F4F7FF] transition-colors truncate"
+              >
+                {siteSettings.contactEmail}
+              </a>
+            </div>
+            <div className="flex items-center gap-3">
+              <MapPin className="h-4 w-4 text-[#3B82F6] shrink-0" aria-hidden="true" />
+              <span>{siteSettings.location}</span>
+            </div>
+            {waHref && (
+              <div className="pt-2 border-t border-[#1E2A4A]">
+                <a
+                  href={waHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-[#22D3EE] hover:text-[#67E8F9] transition-colors"
                 >
-                  Start a Direct Conversation
-                </h1>
-                <p className="text-base leading-relaxed text-[#A9B7CF]">
-                  Have a question about scope, timelines, or adapting a template concept? Send a
-                  brief message using the form or reach out through WhatsApp or email.
-                </p>
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  <span>Direct WhatsApp Message</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
               </div>
-
-              <div className="space-y-6 border-t border-[#1F2D4A] pt-8 text-sm">
-                <div className="flex items-start gap-3.5">
-                  <Mail className="h-4 w-4 text-[#E2B96F] mt-1 shrink-0" aria-hidden="true" />
-                  <div>
-                    <p className="text-xs uppercase tracking-[0.14em] text-[#7687A6]">Email</p>
-                    <a
-                      href={`mailto:${siteSettings.contactEmail}`}
-                      className="mt-1 inline-block text-[#F3F6FB] hover:text-[#E2B96F] transition-colors"
-                    >
-                      {siteSettings.contactEmail}
-                    </a>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3.5">
-                  <MapPin className="h-4 w-4 text-[#E2B96F] mt-1 shrink-0" aria-hidden="true" />
-                  <div>
-                    <p className="text-xs uppercase tracking-[0.14em] text-[#7687A6]">Studio</p>
-                    <p className="mt-1 text-[#F3F6FB]">{siteSettings.location}</p>
-                  </div>
-                </div>
-
-                {waHref && (
-                  <div className="flex items-start gap-3.5">
-                    <MessageCircle className="h-4 w-4 text-[#E2B96F] mt-1 shrink-0" aria-hidden="true" />
-                    <div>
-                      <p className="text-xs uppercase tracking-[0.14em] text-[#7687A6]">WhatsApp</p>
-                      <a
-                        href={waHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-1 inline-flex items-center gap-1.5 text-[#E2B96F] hover:text-[#F0D194] transition-colors"
-                      >
-                        <span>Open WhatsApp Chat</span>
-                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </a>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Form Card */}
-            <div className="lg:col-span-7">
-              <div className="rounded-xl border border-[#1F2D4A] bg-[#0C1220] p-6 sm:p-10">
-                <h2 className="font-editorial text-3xl font-medium text-[#F3F6FB] mb-6">
-                  Send a Message
-                </h2>
-                <EnquiryForm submitLabel="Send Message" />
-              </div>
-            </div>
+            )}
           </div>
         </div>
-      </section>
-    </>
+
+        <div className="lg:col-span-7 rounded-3xl border border-[#1E2A4A] bg-[#0B1022] p-6 sm:p-10">
+          <EnquiryForm submitLabel="Send Message" />
+        </div>
+      </div>
+    </div>
   );
 };

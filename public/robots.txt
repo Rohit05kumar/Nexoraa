@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /nx-vault-74k
+
+Sitemap: https://nexora.oversize.workers.dev/sitemap.xml

@@ -1,7 +1,14 @@
 export type ProjectCategory =
+  | 'Business Websites'
+  | 'E-commerce'
+  | 'SaaS Platforms'
+  | 'AI Applications'
+  | 'Mobile Applications'
+  | 'Dashboards'
+  | 'Experimental Projects'
+  // Legacy categories preserved for backwards compatibility with existing Firestore docs
   | 'Restaurants'
   | 'Business'
-  | 'E-commerce'
   | 'Portfolio'
   | 'Creative'
   | 'Landing Pages';
@@ -18,7 +25,8 @@ export type BudgetRange =
   | '₹2,000–₹5,000'
   | '₹5,000–₹10,000'
   | '₹10,000–₹20,000'
-  | '₹20,000+';
+  | '₹20,000+'
+  | 'Custom / To Be Discussed';
 
 export type EnquiryStatus = 'New' | 'Contacted' | 'Proposal Sent' | 'Closed';
 
@@ -32,6 +40,10 @@ export interface Project {
   thumbnailUrl: string;
   liveDemoUrl: string;
   features: string[];
+  technologies?: string[];
+  problem?: string;
+  solution?: string;
+  results?: string;
   isFeatured: boolean;
   isDemoConcept: boolean;
   isPublished: boolean;
@@ -90,6 +102,7 @@ export interface Enquiry {
   websiteType: string;
   selectedTemplate: string;
   budget: BudgetRange;
+  timeline?: string;
   projectDescription: string;
   status: EnquiryStatus;
   createdAt: string;
@@ -111,6 +124,10 @@ export interface SiteSettings {
   whatsappNumber: string;
   location: string;
   siteUrl: string;
+  instagramUrl?: string;
+  linkedinUrl?: string;
+  githubUrl?: string;
+  xUrl?: string;
   updatedAt?: string;
 }
 
@@ -122,6 +139,78 @@ export interface ServiceItem {
   detailedDescription: string;
   suitableFor: string[];
   features: string[];
+  benefits?: string[];
+  process?: string[];
+  visualKey?: string;
   demoPath: string;
   demoLabel: string;
+}
+
+export interface ManagedService {
+  id: string;
+  index: string;
+  title: string;
+  shortDescription: string;
+  detailedDescription: string;
+  features: string[];
+  benefits: string[];
+  process: string[];
+  visualKey: string;
+  demoPath: string;
+  demoLabel: string;
+  sortOrder: number;
+  isActive: boolean;
+  updatedAt?: string;
+}
+
+export interface PricingPackage {
+  id: string;
+  name: string;
+  badge: string;
+  priceLabel: string;
+  timelineLabel: string;
+  scopeSummary: string;
+  features: string[];
+  ctaLabel: string;
+  highlighted: boolean;
+  sortOrder: number;
+  isActive: boolean;
+  updatedAt?: string;
+}
+
+export interface TestimonialItem {
+  id: string;
+  quote: string;
+  authorName: string;
+  authorRole: string;
+  isPlaceholder: boolean;
+  sortOrder: number;
+  isActive: boolean;
+  updatedAt?: string;
+}
+
+export interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+  sortOrder: number;
+  isActive: boolean;
+  updatedAt?: string;
+}
+
+export interface HomeContent {
+  heroEyebrow: string;
+  heroHeadline: string;
+  heroHeadlineAccent: string;
+  heroSubheadline: string;
+  heroPrimaryCta: string;
+  heroSecondaryCta: string;
+  capabilityHighlights: string[];
+  introEyebrow: string;
+  introTitle: string;
+  introDescription: string;
+  finalCtaTitle: string;
+  finalCtaDescription: string;
+  finalCtaButton: string;
+  updatedAt?: string;
 }

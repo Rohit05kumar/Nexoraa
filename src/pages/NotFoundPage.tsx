@@ -5,30 +5,26 @@ import { PageSEO } from '../components/PageSEO';
 
 export const NotFoundPage: React.FC = () => {
   return (
-    <section className="mx-auto max-w-[1320px] px-5 sm:px-8 py-28 text-center">
-      <PageSEO title="Page Not Found" description="The page you requested does not exist." />
-      <p className="font-mono text-xs tracking-[0.2em] uppercase text-[#E2B96F]">404</p>
-      <h1 className="mt-3 font-editorial text-5xl sm:text-6xl font-medium text-[#F3F6FB]">
-        Page Not Found
-      </h1>
-      <p className="mx-auto mt-4 max-w-md text-sm sm:text-base text-[#A9B7CF]">
-        The page you are looking for may have moved or no longer exists.
-      </p>
-      <div className="mt-8 flex justify-center gap-3">
+    <div className="relative flex min-h-[70vh] items-center justify-center overflow-hidden px-5 py-24">
+      <PageSEO title="404 — Page Not Found" description="The requested page could not be found." />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute h-72 w-72 rounded-full bg-[#7C3AED]/20 blur-3xl"
+      />
+      <div className="relative max-w-md space-y-6 text-center">
+        <p className="font-mono text-7xl font-semibold tabular-nums nx-gradient-text">404</p>
+        <h1 className="font-display text-3xl font-semibold text-[#F4F7FF]">Page not found</h1>
+        <p className="text-sm leading-relaxed text-[#9FB0CC]">
+          The page you are looking for does not exist or has been moved.
+        </p>
         <Link
           to="/"
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#E2B96F] px-6 text-sm font-medium text-[#070B14] hover:bg-[#F0D194] transition-colors"
+          className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl nx-accent-gradient px-7 text-sm font-medium text-white hover:brightness-110 transition-all"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Return Home</span>
         </Link>
-        <Link
-          to="/templates"
-          className="inline-flex min-h-[44px] items-center rounded-md border border-[#293A5E] px-6 text-sm text-[#F3F6FB] hover:border-[#E2B96F] hover:text-[#E2B96F] transition-colors"
-        >
-          Browse Templates
-        </Link>
       </div>
-    </section>
+    </div>
   );
 };

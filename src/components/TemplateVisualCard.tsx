@@ -33,7 +33,7 @@ export const TemplateVisualCard: React.FC<TemplateVisualCardProps> = ({
 
   return (
     <div
-      className={`relative aspect-[4/3] w-full overflow-hidden rounded-lg border border-[#1F2D4A] bg-[#101728] ${className}`}
+      className={`relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-[#1E2A4A] bg-[#070B1A] ${className}`}
     >
       {showImage ? (
         <div className="relative h-full w-full">
@@ -46,16 +46,16 @@ export const TemplateVisualCard: React.FC<TemplateVisualCardProps> = ({
             loading="lazy"
             decoding="async"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#050814]/85 via-[#050814]/20 to-transparent" />
           <div className="absolute bottom-3.5 left-4 right-4 flex items-end justify-between gap-2">
             <div className="min-w-0">
-              <p className="font-editorial text-2xl leading-none text-[#F3F6FB] truncate">
+              <p className="font-display text-xl font-semibold leading-none text-[#F4F7FF] truncate">
                 {template.name}
               </p>
               <p className="mt-1 text-[11px] text-white/75 truncate">{template.subCategory}</p>
             </div>
-            <span className="text-[10px] tracking-[0.12em] uppercase text-[#E6CFA8] shrink-0">
-              Live Demo
+            <span className="font-mono text-[10px] tracking-[0.12em] uppercase text-[#22D3EE] shrink-0">
+              Demo
             </span>
           </div>
         </div>

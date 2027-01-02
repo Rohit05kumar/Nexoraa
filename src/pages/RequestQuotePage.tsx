@@ -1,66 +1,57 @@
 import React from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { ShieldCheck, Clock, Layers } from 'lucide-react';
 import { PageSEO } from '../components/PageSEO';
 import { EnquiryForm } from '../components/EnquiryForm';
 
-function cleanParam(value: string | null, maxLen: number): string {
-  if (!value) return '';
-  return value.replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, maxLen);
-}
-
 export const RequestQuotePage: React.FC = () => {
   const [searchParams] = useSearchParams();
-  const initialTemplate = cleanParam(searchParams.get('template'), 120);
-  const initialService = cleanParam(searchParams.get('service'), 100);
+  const initialService = searchParams.get('service') || '';
+  const initialTemplate = searchParams.get('template') || '';
 
   return (
-    <>
+    <div className="mx-auto max-w-[1220px] px-5 sm:px-8 py-14 sm:py-20">
       <PageSEO
-        title="Request a Project Quote"
-        description="Submit your project details, selected website template, and budget range to receive a clear proposal from NEXORA."
+        title="Start Your Project — Project Enquiry"
+        description="Submit your website, app, e-commerce, or AI automation brief to NEXORA for a clear technical direction and custom proposal."
       />
 
-      <section className="bg-[#070B14] py-16 lg:py-24">
-        <div className="mx-auto max-w-[920px] px-5 sm:px-8">
-          <Link
-            to="/templates"
-            className="inline-flex items-center gap-2 text-xs font-medium text-[#A9B7CF] hover:text-[#E2B96F] transition-colors"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Browse Templates</span>
-          </Link>
-
-          <div className="mt-6 space-y-4">
-            <p className="text-xs font-medium tracking-[0.22em] uppercase text-[#E2B96F]">
-              Project Brief
+      <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
+        <div className="lg:col-span-5 space-y-8">
+          <div className="space-y-4">
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#22D3EE]">
+              Start Your Project
             </p>
-            <h1
-              className="font-editorial font-medium leading-[1.06] text-[#F3F6FB]"
-              style={{ fontSize: 'clamp(2.5rem, 4.6vw, 4rem)' }}
-            >
-              Request a Quote
+            <h1 className="font-display text-4xl sm:text-5xl font-semibold leading-[1.08] tracking-[-0.02em] text-[#F4F7FF]">
+              Tell us what you are{' '}
+              <span className="nx-gradient-text">building next.</span>
             </h1>
-            <p className="max-w-2xl text-base leading-relaxed text-[#A9B7CF]">
-              Share what you are building, your preferred design direction, and an approximate
-              budget range. We review every brief carefully and reply with practical next steps.
+            <p className="text-sm sm:text-base leading-relaxed text-[#9FB0CC]">
+              Share your goals, expected timeline, and estimated budget. Every enquiry is stored
+              privately behind role-based security rules.
             </p>
-            {initialTemplate && (
-              <p className="text-sm text-[#E2B96F]">
-                Selected starting design: <span className="font-medium text-[#F3F6FB]">{initialTemplate}</span>
-              </p>
-            )}
           </div>
 
-          <div className="mt-10 rounded-xl border border-[#1F2D4A] bg-[#0C1220] p-6 sm:p-10">
-            <EnquiryForm
-              initialService={initialService}
-              initialTemplate={initialTemplate}
-              submitLabel="Submit Quote Request"
-            />
+          <div className="space-y-4 border-t border-[#1E2A4A] pt-6 text-sm text-[#9FB0CC]">
+            <div className="flex items-start gap-3">
+              <Layers className="h-5 w-5 text-[#8B5CF6] shrink-0 mt-0.5" aria-hidden="true" />
+              <p>Clear architecture proposal covering pages, stack, and phased deliverables.</p>
+            </div>
+            <div className="flex items-start gap-3">
+              <Clock className="h-5 w-5 text-[#3B82F6] shrink-0 mt-0.5" aria-hidden="true" />
+              <p>Honest timelines matched to real engineering complexity—no unrealistic promises.</p>
+            </div>
+            <div className="flex items-start gap-3">
+              <ShieldCheck className="h-5 w-5 text-[#22D3EE] shrink-0 mt-0.5" aria-hidden="true" />
+              <p>Your contact details remain strictly private and visible only to studio admins.</p>
+            </div>
           </div>
         </div>
-      </section>
-    </>
+
+        <div className="lg:col-span-7 rounded-3xl border border-[#1E2A4A] bg-[#0B1022] p-6 sm:p-10">
+          <EnquiryForm initialService={initialService} initialTemplate={initialTemplate} />
+        </div>
+      </div>
+    </div>
   );
 };
