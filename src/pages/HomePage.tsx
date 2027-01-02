@@ -4,6 +4,8 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { PageSEO } from '../components/PageSEO';
 import { Reveal } from '../components/Reveal';
 import { TemplateVisualCard } from '../components/TemplateVisualCard';
+import { TiltCard } from '../components/TiltCard';
+import { Hero3DStage } from '../components/Hero3DStage';
 import { useStore } from '../context/StoreContext';
 import { SERVICES_DATA } from '../data/servicesData';
 import { ASSETS } from '../data/seedData';
@@ -83,24 +85,33 @@ export const HomePage: React.FC = () => {
         description="We design and develop bespoke websites, e-commerce storefronts, and digital experiences that help businesses stand out and grow online."
       />
 
-      {/* HERO SECTION */}
+      {/* HERO SECTION — IMMERSIVE 3D ARCHITECTURAL SHOWCASE */}
       <section className="relative overflow-hidden border-b border-[#26262B] bg-[#0B0B0D]">
-        <div className="mx-auto max-w-[1320px] px-5 sm:px-8 pt-14 pb-20 lg:pt-24 lg:pb-28">
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center lg:gap-12">
+        {/* Subtle studio horizon glow (static, ultra-light CSS) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 right-0 h-[560px] w-[620px] opacity-35"
+          style={{
+            background:
+              'radial-gradient(ellipse at center, rgba(200, 169, 126, 0.22) 0%, rgba(11, 11, 13, 0) 68%)',
+          }}
+        />
+        <div className="relative mx-auto max-w-[1380px] px-5 sm:px-8 pt-10 pb-16 lg:pt-16 lg:pb-22">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-10">
             {/* Left Copy Column */}
-            <div className="lg:col-span-6 space-y-7">
+            <div className="lg:col-span-5 space-y-6">
               <p className="text-xs font-medium tracking-[0.22em] uppercase text-[#C8A97E]">
                 NEXORA — Design. Develop. Elevate.
               </p>
 
               <h1
-                className="font-editorial font-medium leading-[1.04] tracking-[-0.01em] text-[#F5F0E8]"
-                style={{ fontSize: 'clamp(2.75rem, 5.2vw, 4.75rem)' }}
+                className="font-editorial font-medium leading-[1.03] tracking-[-0.015em] text-[#F5F0E8]"
+                style={{ fontSize: 'clamp(2.75rem, 5vw, 4.65rem)' }}
               >
                 Your Vision. Our Digital Craft.
               </h1>
 
-              <p className="max-w-xl text-base sm:text-lg leading-relaxed text-[#B8B1A6]">
+              <p className="max-w-lg text-base sm:text-lg leading-relaxed text-[#B8B1A6]">
                 We design and develop premium digital experiences that help businesses stand out,
                 connect with customers and grow online.
               </p>
@@ -120,57 +131,27 @@ export const HomePage: React.FC = () => {
                   <span>Explore Our Work</span>
                 </Link>
               </div>
+
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-[#26262B] pt-5 text-xs text-[#8A8378]">
+                <span>Business Websites</span>
+                <span aria-hidden="true" className="text-[#4E4A44]">·</span>
+                <span>E-commerce</span>
+                <span aria-hidden="true" className="text-[#4E4A44]">·</span>
+                <span>Custom Web Apps</span>
+                <span aria-hidden="true" className="text-[#4E4A44]">·</span>
+                <Link
+                  to="/templates"
+                  className="inline-flex items-center gap-1 text-[#C8A97E] hover:text-[#D9BE97] transition-colors"
+                >
+                  <span>Browse Templates</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </div>
             </div>
 
-            {/* Right Visual Mockup Composition */}
-            <div className="lg:col-span-6">
-              <div className="relative rounded-xl border border-[#26262B] bg-[#111114] p-3 sm:p-4">
-                {/* Browser Frame Header */}
-                <div className="mb-3 flex items-center justify-between border-b border-[#26262B] pb-2.5 px-1">
-                  <div className="flex items-center gap-1.5" aria-hidden="true">
-                    <span className="h-2 w-2 rounded-full bg-[#3A3A42]" />
-                    <span className="h-2 w-2 rounded-full bg-[#3A3A42]" />
-                    <span className="h-2 w-2 rounded-full bg-[#3A3A42]" />
-                  </div>
-                  <span className="font-mono text-[11px] text-[#8A8378] tracking-wide">
-                    nexora-showcase.concept
-                  </span>
-                  <span className="text-[10px] tracking-[0.12em] uppercase text-[#C8A97E]">
-                    Studio Preview
-                  </span>
-                </div>
-
-                {/* Main Studio Image */}
-                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg bg-[#151518]">
-                  <img
-                    src={ASSETS.heroStudio}
-                    alt="Minimalist luxury website design displayed on a brushed-black laptop inside a dark architectural studio"
-                    referrerPolicy="no-referrer"
-                    fetchPriority="high"
-                    decoding="async"
-                    className="h-full w-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
-                </div>
-
-                {/* Quiet Editorial Strip Below Image */}
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 px-1 text-xs text-[#B8B1A6]">
-                  <div className="flex items-center gap-2.5">
-                    <span>Business Websites</span>
-                    <span aria-hidden="true" className="text-[#4E4A44]">·</span>
-                    <span>E-commerce</span>
-                    <span aria-hidden="true" className="text-[#4E4A44]">·</span>
-                    <span>Custom Apps</span>
-                  </div>
-                  <Link
-                    to="/templates"
-                    className="inline-flex items-center gap-1 text-[#C8A97E] hover:text-[#D9BE97] transition-colors"
-                  >
-                    <span>Browse Templates</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Link>
-                </div>
-              </div>
+            {/* Right Instant 3D Architectural Stage */}
+            <div className="lg:col-span-7">
+              <Hero3DStage />
             </div>
           </div>
         </div>
@@ -203,58 +184,60 @@ export const HomePage: React.FC = () => {
 
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
             {featuredProjects.map((project, idx) => (
-              <Reveal key={project.id} delay={idx * 0.06} className="group">
-                <article className="flex h-full flex-col overflow-hidden rounded-xl border border-[#26262B] bg-[#151518] transition-colors duration-300 hover:border-[#3A3A42]">
-                  <Link
-                    to={`/work/${project.slug}`}
-                    className="relative aspect-[4/3] w-full overflow-hidden bg-[#1C1C20]"
-                  >
-                    <img
-                      src={project.thumbnailUrl || ASSETS.heroStudio}
-                      alt={`${project.title} — ${project.category} concept project`}
-                      referrerPolicy="no-referrer"
-                      loading="lazy"
-                      decoding="async"
-                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                  </Link>
-                  <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
-                    <div>
-                      <div className="flex items-center gap-2 text-xs text-[#8A8378]">
-                        <span className="text-[#C8A97E]">{project.category}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>Demo / Concept Project</span>
+              <Reveal key={project.id} delay={idx * 0.06} className="group h-full">
+                <TiltCard maxTilt={3.5} className="h-full rounded-xl">
+                  <article className="flex h-full flex-col overflow-hidden rounded-xl border border-[#26262B] bg-[#151518] transition-colors duration-300 hover:border-[#3A3A42]">
+                    <Link
+                      to={`/work/${project.slug}`}
+                      className="relative aspect-[4/3] w-full overflow-hidden bg-[#1C1C20]"
+                    >
+                      <img
+                        src={project.thumbnailUrl || ASSETS.heroStudio}
+                        alt={`${project.title} — ${project.category} concept project`}
+                        referrerPolicy="no-referrer"
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                    </Link>
+                    <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
+                      <div>
+                        <div className="flex items-center gap-2 text-xs text-[#8A8378]">
+                          <span className="text-[#C8A97E]">{project.category}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>Demo / Concept Project</span>
+                        </div>
+                        <h3 className="mt-2.5 font-editorial text-2xl sm:text-3xl font-medium text-[#F5F0E8]">
+                          <Link
+                            to={`/work/${project.slug}`}
+                            className="hover:text-[#C8A97E] transition-colors"
+                          >
+                            {project.title}
+                          </Link>
+                        </h3>
+                        <p className="mt-2.5 text-sm leading-relaxed text-[#B8B1A6]">
+                          {project.summary}
+                        </p>
                       </div>
-                      <h3 className="mt-2.5 font-editorial text-2xl sm:text-3xl font-medium text-[#F5F0E8]">
+                      <div className="mt-6 flex items-center justify-between border-t border-[#26262B] pt-4 text-sm">
                         <Link
                           to={`/work/${project.slug}`}
-                          className="hover:text-[#C8A97E] transition-colors"
+                          className="text-[#B8B1A6] hover:text-[#F5F0E8] transition-colors"
                         >
-                          {project.title}
+                          Read Concept Brief
                         </Link>
-                      </h3>
-                      <p className="mt-2.5 text-sm leading-relaxed text-[#B8B1A6]">
-                        {project.summary}
-                      </p>
+                        <Link
+                          to={project.liveDemoUrl || `/work/${project.slug}`}
+                          className="inline-flex items-center gap-1.5 font-medium text-[#C8A97E] hover:text-[#D9BE97] transition-colors"
+                        >
+                          <span>View Demo</span>
+                          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                        </Link>
+                      </div>
                     </div>
-                    <div className="mt-6 flex items-center justify-between border-t border-[#26262B] pt-4 text-sm">
-                      <Link
-                        to={`/work/${project.slug}`}
-                        className="text-[#B8B1A6] hover:text-[#F5F0E8] transition-colors"
-                      >
-                        Read Concept Brief
-                      </Link>
-                      <Link
-                        to={project.liveDemoUrl || `/work/${project.slug}`}
-                        className="inline-flex items-center gap-1.5 font-medium text-[#C8A97E] hover:text-[#D9BE97] transition-colors"
-                      >
-                        <span>View Demo</span>
-                        <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                      </Link>
-                    </div>
-                  </div>
-                </article>
+                  </article>
+                </TiltCard>
               </Reveal>
             ))}
           </div>
@@ -401,9 +384,11 @@ export const HomePage: React.FC = () => {
           <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
             {featuredTemplates.map((tpl) => (
               <Reveal key={tpl.id} className="group flex flex-col">
-                <Link to={tpl.previewUrl} className="block">
-                  <TemplateVisualCard template={tpl} />
-                </Link>
+                <TiltCard maxTilt={4} className="rounded-xl">
+                  <Link to={tpl.previewUrl} className="block">
+                    <TemplateVisualCard template={tpl} />
+                  </Link>
+                </TiltCard>
                 <div className="mt-5 flex flex-1 flex-col justify-between space-y-4">
                   <div>
                     <p className="text-xs text-[#8A8378]">

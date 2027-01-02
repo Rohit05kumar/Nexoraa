@@ -68,6 +68,32 @@
   font-variant-numeric: tabular-nums;
 }
 
+@keyframes nexoraFloatA {
+  0%, 100% {
+    translate: 0 0px;
+  }
+  50% {
+    translate: 0 -7px;
+  }
+}
+
+@keyframes nexoraFloatB {
+  0%, 100% {
+    translate: 0 0px;
+  }
+  50% {
+    translate: 0 7px;
+  }
+}
+
+.nexora-float-a {
+  animation: nexoraFloatA 5.4s ease-in-out infinite;
+}
+
+.nexora-float-b {
+  animation: nexoraFloatB 6.2s ease-in-out infinite;
+}
+
 /* Reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
